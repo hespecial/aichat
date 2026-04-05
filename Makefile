@@ -1,4 +1,4 @@
-.PHONY: infra infra-down infra-logs init-db deps build clean install-uv help
+.PHONY: infra infra-down infra-logs init-db deps build clean install-uv help test-api
 
 # 默认目标
 help:
@@ -18,6 +18,9 @@ help:
 	@echo "  make dev-web      启动前端开发服务器"
 	@echo "  make dev-server   启动后端服务"
 	@echo "  make dev-ai       启动 AI 服务"
+	@echo ""
+	@echo "测试:"
+	@echo "  make test-api     运行 API 测试脚本"
 	@echo ""
 	@echo "构建:"
 	@echo "  make proto        生成 protobuf 文件"
@@ -69,6 +72,10 @@ dev-server:
 
 dev-ai:
 	cd ai-service && uv run python -m app.main
+
+# 测试命令
+test-api:
+	./server/scripts/test_api.sh
 
 # Python 相关命令
 py-dev:
