@@ -6,6 +6,7 @@ package handler
 import (
 	"net/http"
 
+	auth "ai-chat/internal/handler/auth"
 	"ai-chat/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -17,17 +18,17 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// 用户登录
 				Method:  http.MethodPost,
-				Path:    "/login",
-				Handler: LoginHandler(serverCtx),
+				Path:    "/auth/login",
+				Handler: auth.LoginHandler(serverCtx),
 			},
 			{
 				// 用户注册
 				Method:  http.MethodPost,
-				Path:    "/register",
-				Handler: RegisterHandler(serverCtx),
+				Path:    "/auth/register",
+				Handler: auth.RegisterHandler(serverCtx),
 			},
 		},
-		rest.WithPrefix("/api/auth"),
+		rest.WithPrefix("/api/v1"),
 	)
 
 	server.AddRoutes(
@@ -35,11 +36,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			{
 				// 获取用户信息
 				Method:  http.MethodGet,
-				Path:    "/profile",
-				Handler: ProfileHandler(serverCtx),
+				Path:    "/auth/profile",
+				Handler: auth.ProfileHandler(serverCtx),
 			},
 		},
 		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
-		rest.WithPrefix("/api/auth"),
+		rest.WithPrefix("/api/v1"),
 	)
 }

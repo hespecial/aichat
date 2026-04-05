@@ -167,14 +167,24 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 0 待开始
+**状态：** Phase 1 进行中（后端认证模块）
 
 **已完成：**
 - [x] 需求文档分析
 - [x] 顶层工程化设计规范
 - [x] CLAUDE.md 创建
+- [x] Phase 0 - 项目初始化
+  - [x] 项目骨架搭建
+  - [x] 基础设施服务 (MySQL/Redis)
+  - [x] 数据库初始化
+- [x] Model 目录结构重组（按业务模块）
+- [x] zero-skills 知识库集成
+- [x] Phase 1.1 - 后端注册接口
 
-**下一步：** Phase 0 - 项目初始化
+**进行中：**
+- [ ] Phase 1.1 - 后端登录接口
+
+**下一步：** 完成后端登录接口 → 前端登录注册页
 
 ## 常用命令
 
@@ -216,9 +226,16 @@ make proto
 ### 子工程文档（渐进式创建）
 | 文档 | 说明 | 状态 |
 |------|------|------|
-| `web/CLAUDE.md` | 前端子工程指南 | 待创建 |
+| `web/CLAUDE.md` | 前端子工程指南 | ✅ 已创建 |
 | `web/docs/web-overall-design.md` | 前端总体设计 | 待创建 |
-| `server/CLAUDE.md` | 后端子工程指南 | 待创建 |
+| `server/CLAUDE.md` | 后端子工程指南 | ✅ 已创建 |
 | `server/docs/server-overall-design.md` | 后端总体设计 | 待创建 |
-| `ai-service/CLAUDE.md` | AI服务子工程指南 | 待创建 |
+| `ai-service/CLAUDE.md` | AI服务子工程指南 | ✅ 已创建 |
 | `ai-service/docs/ai-service-overall-design.md` | AI服务总体设计 | 待创建 |
+
+### 知识库
+| 文档 | 说明 |
+|------|------|
+| `.claude/skills/SKILL.md` | go-zero 技能入口 |
+| `.claude/skills/references/` | REST API、RPC、数据库、韧性模式参考 |
+| `.claude/skills/best-practices/` | 最佳实践 |

@@ -34,7 +34,6 @@ infra:
 	@echo "✅ 基础设施启动完成"
 	@echo "   MySQL:   localhost:3306 (root/123456)"
 	@echo "   Redis:   localhost:6379"
-	@echo "   Adminer: http://localhost:8080"
 
 # 停止基础设施
 infra-down:

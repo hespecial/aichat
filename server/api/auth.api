@@ -2,16 +2,17 @@ syntax = "v1"
 
 info (
 	title:   "AI Chat Auth API"
-	desc:    "AI Chat 用户认证服务"
+	desc:    "AI Chat 认证模块 API"
 	author:  "luxiao"
 	version: "v1"
 )
 
+// ==================== 类型定义 ====================
 type (
 	// 注册请求
 	RegisterRequest {
-		Username string `json:"username" validate:"required,min=3,max=20"`
-		Password string `json:"password" validate:"required,min=6,max=20"`
+		Username string `json:"username"`
+		Password string `json:"password"`
 		Nickname string `json:"nickname,optional"`
 	}
 	// 注册响应
@@ -21,8 +22,14 @@ type (
 	}
 	// 登录请求
 	LoginRequest {
-		Username string `json:"username" validate:"required"`
-		Password string `json:"password" validate:"required"`
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	// 登录响应
+	LoginResponse {
+		Token    string   `json:"token"`
+		ExpireAt int64    `json:"expireAt"`
+		User     UserInfo `json:"user"`
 	}
 	// 用户信息
 	UserInfo {
@@ -30,12 +37,6 @@ type (
 		Username string `json:"username"`
 		Nickname string `json:"nickname"`
 		Avatar   string `json:"avatar"`
-	}
-	// 登录响应
-	LoginResponse {
-		Token    string   `json:"token"`
-		ExpireAt int64    `json:"expireAt"`
-		User     UserInfo `json:"user"`
 	}
 	// 用户信息响应
 	ProfileResponse {
@@ -46,28 +47,31 @@ type (
 	}
 )
 
+// ==================== 路由定义 ====================
 // 公开接口（无需认证）
 @server (
-	prefix: /api/auth
+	prefix: /api/v1
+	group:  auth
 )
-service auth-api {
+service aichat {
 	@doc "用户注册"
-	@handler Register
-	post /register (RegisterRequest) returns (RegisterResponse)
+	@handler RegisterHandler
+	post /auth/register (RegisterRequest) returns (RegisterResponse)
 
 	@doc "用户登录"
-	@handler Login
-	post /login (LoginRequest) returns (LoginResponse)
+	@handler LoginHandler
+	post /auth/login (LoginRequest) returns (LoginResponse)
 }
 
 // 需要认证的接口
 @server (
-	prefix: /api/auth
+	prefix: /api/v1
 	jwt:    Auth
+	group:  auth
 )
-service auth-api {
+service aichat {
 	@doc "获取用户信息"
-	@handler Profile
-	get /profile returns (ProfileResponse)
+	@handler ProfileHandler
+	get /auth/profile returns (ProfileResponse)
 }
 

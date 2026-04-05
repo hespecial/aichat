@@ -22,4 +22,9 @@ type Config struct {
 		AccessSecret string
 		AccessExpire int64
 	}
+
+	// AI 服务配置
+	AiService struct {
+		Host string
+	}
 }

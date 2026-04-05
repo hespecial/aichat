@@ -15,20 +15,67 @@
 
 ```
 server/
-├── api/                 # API 网关层
-│   ├── etc/             # 配置文件
-│   ├── chat.api         # API 定义
-│   └── internal/
-│       ├── handler/     # 请求处理器
-│       ├── logic/       # 业务逻辑
-│       ├── svc/         # 服务上下文
-│       └── types/       # 类型定义
-├── model/               # 数据模型
-├── common/              # 公共工具
-│   ├── errors/          # 错误码
-│   ├── middleware/      # 中间件
-│   └── utils/           # 工具函数
-└── main.go              # 入口文件
+├── api/                     # API 定义文件
+│   └── auth.api             # 认证/角色/会话 API
+├── etc/                     # 配置文件
+│   └── aichat.yaml
+├── internal/
+│   ├── config/              # 配置结构
+│   ├── handler/             # 请求处理器
+│   ├── logic/               # 业务逻辑
+│   ├── svc/                 # 服务上下文
+│   └── types/               # 类型定义
+├── model/                   # 数据模型层（按业务模块组织）
+│   ├── user/                # 用户模块
+│   │   ├── users_model.go       # 自定义方法
+│   │   ├── users_model_gen.go   # goctl 生成（不修改）
+│   │   └── vars.go              # 错误变量
+│   ├── character/           # 角色模块（待创建）
+│   ├── conversation/        # 会话模块（待创建）
+│   └── message/             # 消息模块（待创建）
+├── schema/                  # SQL DDL 文件
+└── main.go                  # 入口文件
+```
+
+## Model 层规范
+
+### 代码生成
+
+```bash
+# 从 DDL 生成 model
+goctl model mysql ddl -src schema/users.sql -dir model/user --style go_zero -cache
+```
+
+### 文件说明
+
+| 文件 | 说明 | 是否可编辑 |
+|------|------|-----------|
+| `*_model_gen.go` | goctl 生成的 CRUD | ❌ 不修改 |
+| `*_model.go` | 自定义扩展方法 | ✅ 可编辑 |
+| `vars.go` | 公共错误变量 | ✅ 可编辑 |
+
+### 包命名规则
+
+每个子目录是独立的 Go 包，包名与目录名一致：
+- `model/user/` → `package user`
+- 导入使用：`import "ai-chat/model/user"`，调用 `user.UsersModel`
+
+### 扩展自定义方法
+
+```go
+// model/user/users_model.go
+type UsersModel interface {
+    usersModel
+    // 自定义方法
+    FindByEmail(ctx context.Context, email string) (*Users, error)
+}
+
+func (m *customUsersModel) FindByEmail(ctx context.Context, email string) (*Users, error) {
+    query := `SELECT * FROM users WHERE email = ? LIMIT 1`
+    var user Users
+    err := m.QueryRowNoCacheCtx(ctx, &user, query, email)
+    return &user, err
+}
 ```
 
 ## 编码规范
@@ -58,33 +105,46 @@ var (
 
 | 模块 | 状态 | 说明 |
 |------|------|------|
-| auth | ⬜ 未开始 | 认证模块 |
+| user | ✅ 进行中 | 注册接口完成，登录接口待实现 |
 | character | ⬜ 未开始 | 角色管理 |
 | conversation | ⬜ 未开始 | 会话管理 |
 | ws | ⬜ 未开始 | WebSocket 通信 |
 
+### 已实现接口
+
+| 接口 | 路径 | 状态 |
+|------|------|------|
+| 用户注册 | POST /api/v1/auth/register | ✅ 已完成 |
+| 用户登录 | POST /api/v1/auth/login | ⬜ 待实现 |
+| 用户信息 | GET /api/v1/auth/profile | ⬜ 骨架已生成 |
+| 角色列表 | GET /api/v1/characters | ⬜ 骨架已生成 |
+| 角色详情 | GET /api/v1/characters/:id | ⬜ 骨架已生成 |
+| 创建会话 | POST /api/v1/conversations | ⬜ 骨架已生成 |
+| 会话列表 | GET /api/v1/conversations | ⬜ 骨架已生成 |
+
 ## 配置文件
 
-`api/etc/config.yaml`:
+`etc/aichat.yaml`:
 
 ```yaml
 Name: ai-chat
 Host: 0.0.0.0
 Port: 8000
 
-Database:
-  Host: localhost:3306
-  User: root
-  Password: "123456"
-  DBName: ai_chat
+# 数据库配置
+DataSource: root:123456@tcp(localhost:3306)/ai_chat?charset=utf8mb4&parseTime=true&loc=Local
 
-Redis:
-  Host: localhost:6379
+# Redis 缓存配置
+Cache:
+  - Host: localhost:6379
+    Type: node
 
+# JWT 认证配置
 Auth:
-  Secret: your-jwt-secret
-  Expire: 604800
+  AccessSecret: your-jwt-secret-key-change-in-production
+  AccessExpire: 604800  # 7天
 
+# AI 服务配置
 AiService:
   Host: localhost:50051
 ```
@@ -92,8 +152,23 @@ AiService:
 ## 常用命令
 
 ```bash
-go run main.go           # 启动服务
-go mod tidy              # 整理依赖
-go test ./...            # 运行测试
-go build -o bin/server   # 构建
+# 开发运行
+go run main.go -f etc/aichat.yaml    # 启动服务
+
+# 代码生成
+goctl api go -api api/auth.api -dir . --style go_zero   # 从 .api 生成代码
+goctl model mysql ddl -src schema/users.sql -dir model/user --style go_zero -cache  # 生成 model
+
+# 构建和测试
+go mod tidy                          # 整理依赖
+go build -o bin/server .             # 构建
+go test ./...                        # 运行测试
 ```
+
+## 相关资源
+
+- **zero-skills 知识库**：`.claude/skills/` - go-zero 开发完整指南
+  - `references/database-patterns.md` - 数据库操作模式
+  - `references/rest-api-patterns.md` - REST API 模式
+  - `references/goctl-commands.md` - goctl 命令参考
+- **官方文档**：https://go-zero.dev

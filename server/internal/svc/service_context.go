@@ -5,20 +5,20 @@ package svc
 
 import (
 	"ai-chat/internal/config"
-	"ai-chat/model"
+	"ai-chat/model/user"
 
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
 )
 
 type ServiceContext struct {
 	Config     config.Config
-	UsersModel model.UsersModel
+	UsersModel user.UsersModel
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
 	conn := sqlx.NewMysql(c.DataSource)
 	return &ServiceContext{
 		Config:     c,
-		UsersModel: model.NewUsersModel(conn, c.Cache),
+		UsersModel: user.NewUsersModel(conn, c.Cache),
 	}
 }

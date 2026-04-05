@@ -1,4 +1,4 @@
-Name: auth-api
+Name: ai-chat
 Host: 0.0.0.0
 Port: 8000
 
@@ -14,3 +14,7 @@ Cache:
 Auth:
   AccessSecret: your-jwt-secret-key-change-in-production
   AccessExpire: 604800  # 7天
+
+# AI 服务配置
+AiService:
+  Host: localhost:50051

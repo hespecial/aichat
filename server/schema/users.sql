@@ -1,10 +1,10 @@
 -- 用户表
 CREATE TABLE `users` (
     `id` bigint NOT NULL AUTO_INCREMENT,
-    `username` varchar(50) NOT NULL COMMENT '用户名',
-    `password` varchar(255) NOT NULL COMMENT '密码(bcrypt)',
-    `nickname` varchar(50) DEFAULT '' COMMENT '昵称',
-    `avatar` varchar(255) DEFAULT '' COMMENT '头像URL',
+    `username` varchar(50) NOT NULL DEFAULT '' COMMENT '用户名',
+    `password` varchar(255) NOT NULL DEFAULT '' COMMENT '密码(bcrypt)',
+    `nickname` varchar(50) NOT NULL DEFAULT '' COMMENT '昵称',
+    `avatar` varchar(255) NOT NULL DEFAULT '' COMMENT '头像URL',
     `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `deleted_at` timestamp NULL DEFAULT NULL COMMENT '软删除时间',

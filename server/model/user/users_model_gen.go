@@ -2,7 +2,7 @@
 // versions:
 //  goctl version: 1.10.1
 
-package model
+package user
 
 import (
 	"context"
