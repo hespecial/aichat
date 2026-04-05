@@ -205,7 +205,7 @@ async function handleRegister() {
           <form v-if="mode === 'login'" @submit.prevent="handleLogin" class="space-y-5">
             <!-- 用户名 -->
             <div>
-              <label class="block text-sm font-medium text-gray-200 mb-2">用户名</label>
+              <label for="login-username" class="block text-sm font-medium text-gray-200 mb-2">用户名</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,8 +213,11 @@ async function handleRegister() {
                   </svg>
                 </div>
                 <input
+                  id="login-username"
                   v-model="loginForm.username"
+                  name="username"
                   type="text"
+                  autocomplete="username"
                   required
                   class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   placeholder="请输入用户名"
@@ -224,7 +227,7 @@ async function handleRegister() {
 
             <!-- 密码 -->
             <div>
-              <label class="block text-sm font-medium text-gray-200 mb-2">密码</label>
+              <label for="login-password" class="block text-sm font-medium text-gray-200 mb-2">密码</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -232,8 +235,11 @@ async function handleRegister() {
                   </svg>
                 </div>
                 <input
+                  id="login-password"
                   v-model="loginForm.password"
+                  name="password"
                   type="password"
+                  autocomplete="current-password"
                   required
                   class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   placeholder="请输入密码"
@@ -243,9 +249,11 @@ async function handleRegister() {
 
             <!-- 记住我 & 忘记密码 -->
             <div class="flex items-center justify-between">
-              <label class="flex items-center">
+              <label for="remember-me" class="flex items-center cursor-pointer">
                 <input
+                  id="remember-me"
                   v-model="loginForm.rememberMe"
+                  name="rememberMe"
                   type="checkbox"
                   class="w-4 h-4 rounded border-gray-600 bg-white/5 text-blue-500 focus:ring-blue-500 focus:ring-offset-0"
                 />
@@ -280,7 +288,7 @@ async function handleRegister() {
           <form v-else @submit.prevent="handleRegister" class="space-y-5">
             <!-- 用户名 -->
             <div>
-              <label class="block text-sm font-medium text-gray-200 mb-2">用户名</label>
+              <label for="register-username" class="block text-sm font-medium text-gray-200 mb-2">用户名</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -288,8 +296,11 @@ async function handleRegister() {
                   </svg>
                 </div>
                 <input
+                  id="register-username"
                   v-model="registerForm.username"
+                  name="username"
                   type="text"
+                  autocomplete="username"
                   required
                   class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   :class="{ 'border-red-500': registerErrors.username }"
@@ -301,7 +312,7 @@ async function handleRegister() {
 
             <!-- 密码 -->
             <div>
-              <label class="block text-sm font-medium text-gray-200 mb-2">密码</label>
+              <label for="register-password" class="block text-sm font-medium text-gray-200 mb-2">密码</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -309,8 +320,11 @@ async function handleRegister() {
                   </svg>
                 </div>
                 <input
+                  id="register-password"
                   v-model="registerForm.password"
+                  name="password"
                   type="password"
+                  autocomplete="new-password"
                   required
                   class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   :class="{ 'border-red-500': registerErrors.password }"
@@ -322,7 +336,7 @@ async function handleRegister() {
 
             <!-- 确认密码 -->
             <div>
-              <label class="block text-sm font-medium text-gray-200 mb-2">确认密码</label>
+              <label for="register-confirm-password" class="block text-sm font-medium text-gray-200 mb-2">确认密码</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -330,8 +344,11 @@ async function handleRegister() {
                   </svg>
                 </div>
                 <input
+                  id="register-confirm-password"
                   v-model="registerForm.confirmPassword"
+                  name="confirmPassword"
                   type="password"
+                  autocomplete="new-password"
                   required
                   class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   :class="{ 'border-red-500': registerErrors.confirmPassword }"
