@@ -1,0 +1,46 @@
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+vendor/
+
+# 构建产物
+dist/
+build/
+bin/
+*.exe
+
+# 环境配置（敏感信息）
+.env
+.env.local
+.env.*.local
+*.pem
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 日志
+*.log
+logs/
+
+# Python (uv)
+.venv/
+uv.lock
+
+# 数据库文件
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 测试覆盖率
+coverage/
+.coverage
+htmlcov/

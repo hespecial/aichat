@@ -1,0 +1,88 @@
+# AI Service 子工程指南
+
+> 本文件为 Claude Code 提供 AI 服务子工程的上下文。
+
+## 技术栈
+
+| 技术 | 版本 | 说明 |
+|------|------|------|
+| Python | 3.11+ | 编程语言 |
+| uv | latest | 包管理器 |
+| gRPC | 1.60+ | RPC 框架 |
+| OpenAI | 1.10+ | LLM SDK |
+| MCP | 0.9+ | 技能协议 |
+
+## 目录结构
+
+```
+ai-service/
+├── app/
+│   ├── services/        # gRPC 服务实现
+│   ├── core/            # 核心引擎
+│   │   ├── dialogue_engine.py
+│   │   └── prompt_builder.py
+│   ├── mcp/             # MCP 技能系统
+│   ├── tts/             # TTS 适配层
+│   ├── stt/             # STT 适配层
+│   ├── llm/             # LLM 适配层
+│   └── utils/           # 工具函数
+├── proto/               # Proto 定义
+├── config/              # 配置管理
+└── pyproject.toml       # 依赖声明
+```
+
+## 编码规范
+
+### 命名约定
+
+| 类型 | 规范 | 示例 |
+|------|------|------|
+| 模块/包 | 小写+下划线 | `dialogue_engine.py` |
+| 类 | PascalCase | `DialogueEngine` |
+| 函数/变量 | snake_case | `process_stream` |
+| 常量 | UPPER_SNAKE_CASE | `MAX_CONTEXT_LENGTH` |
+
+### 代码风格
+
+- 遵循 PEP 8
+- 使用类型注解
+- 使用 async/await 处理异步
+
+```python
+async def process_message(
+    self,
+    conversation_id: str,
+    content: str
+) -> AsyncIterator[ChatResponse]:
+    """处理消息并返回流式响应"""
+    pass
+```
+
+## 当前模块进展
+
+| 模块 | 状态 | 说明 |
+|------|------|------|
+| llm | ⬜ 未开始 | LLM 适配层 |
+| dialogue | ⬜ 未开始 | 对话编排 |
+| tts | ⬜ 未开始 | TTS 适配层 |
+| stt | ⬜ 未开始 | STT 适配层 |
+| mcp | ⬜ 未开始 | MCP 技能系统 |
+
+## 依赖管理
+
+使用 `uv` 进行依赖管理：
+
+```bash
+uv sync              # 安装依赖
+uv add <package>     # 添加依赖
+uv remove <package>  # 移除依赖
+uv run <command>     # 运行命令
+```
+
+## 常用命令
+
+```bash
+uv run python -m app.main  # 启动服务
+uv run pytest              # 运行测试
+uv run ruff check app/     # 代码检查
+```

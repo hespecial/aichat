@@ -1,0 +1,19 @@
+Name: ai-chat
+Host: 0.0.0.0
+Port: 8000
+
+Database:
+  Host: localhost:3306
+  User: root
+  Password: "123456"
+  DBName: ai_chat
+
+Redis:
+  Host: localhost:6379
+
+Auth:
+  Secret: your-jwt-secret-key
+  Expire: 604800  # 7天
+
+AiService:
+  Host: localhost:50051

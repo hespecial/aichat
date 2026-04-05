@@ -983,7 +983,7 @@ Phase 6: 整合与优化
 
 | 阶段 | 模块 | 状态 | 设计文档 |
 |------|------|------|----------|
-| Phase 0 | 项目初始化 | ⏳ 待开始 | - |
+| Phase 0 | 项目初始化 | ✅ 已完成 | [specs/2026-04-05-phase0-init-design.md](superpowers/specs/2026-04-05-phase0-init-design.md) |
 | Phase 1 | server/auth | ⬜ 未开始 | - |
 | Phase 1 | web/auth | ⬜ 未开始 | - |
 | Phase 2 | server/character | ⬜ 未开始 | - |
