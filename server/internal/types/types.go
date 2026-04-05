@@ -4,8 +4,8 @@
 package types
 
 type LoginRequest struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
+	Username string `json:"username" validate:"required"`
+	Password string `json:"password" validate:"required"`
 }
 
 type LoginResponse struct {
@@ -22,9 +22,9 @@ type ProfileResponse struct {
 }
 
 type RegisterRequest struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
-	Nickname string `json:"nickname,optional"`
+	Username string `json:"username" validate:"required,min=3,max=20"`
+	Password string `json:"password" validate:"required,min=6,max=20"`
+	Nickname string `json:"nickname,optional" validate:"omitempty,max=50"`
 }
 
 type RegisterResponse struct {

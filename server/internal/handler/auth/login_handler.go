@@ -3,7 +3,9 @@ package auth
 import (
 	"net/http"
 
+	"ai-chat/common/errors"
 	"ai-chat/common/response"
+	"ai-chat/common/validator"
 	"ai-chat/internal/logic/auth"
 	"ai-chat/internal/svc"
 	"ai-chat/internal/types"
@@ -16,6 +18,12 @@ func LoginHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		var req types.LoginRequest
 		if err := httpx.Parse(r, &req); err != nil {
 			response.Write(w, nil, err)
+			return
+		}
+
+		// 自动校验
+		if err := validator.Validate(&req); err != nil {
+			response.Write(w, nil, errors.New(errors.CodeParamError, err.Error()))
 			return
 		}
 

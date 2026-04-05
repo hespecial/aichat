@@ -31,15 +31,7 @@ func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Register
 }
 
 func (l *RegisterLogic) Register(req *types.RegisterRequest) (resp *types.RegisterResponse, err error) {
-	// 1. 参数校验
-	if len(req.Username) < 3 || len(req.Username) > 20 {
-		return nil, errors.New(errors.CodeParamError, "用户名长度必须在3-20个字符之间")
-	}
-	if len(req.Password) < 6 || len(req.Password) > 20 {
-		return nil, errors.New(errors.CodeParamError, "密码长度必须在6-20个字符之间")
-	}
-
-	// 2. 检查用户名是否已存在
+	// 1. 检查用户名是否已存在
 	_, err = l.svcCtx.UsersModel.FindOneByUsername(l.ctx, req.Username)
 	if err == nil {
 		return nil, errors.ErrUsernameExists
@@ -49,14 +41,14 @@ func (l *RegisterLogic) Register(req *types.RegisterRequest) (resp *types.Regist
 		return nil, errors.ErrInternalError
 	}
 
-	// 3. 加密密码
+	// 2. 加密密码
 	hashedPassword, err := utils.HashPassword(req.Password)
 	if err != nil {
 		l.Logger.Errorf("failed to hash password: %v", err)
 		return nil, errors.ErrInternalError
 	}
 
-	// 4. 创建用户
+	// 3. 创建用户
 	nickname := req.Nickname
 	if nickname == "" {
 		nickname = req.Username

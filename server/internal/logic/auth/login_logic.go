@@ -31,12 +31,7 @@ func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic 
 }
 
 func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, err error) {
-	// 1. 参数校验
-	if req.Username == "" || req.Password == "" {
-		return nil, errors.New(errors.CodeParamError, "用户名和密码不能为空")
-	}
-
-	// 2. 查询用户
+	// 1. 查询用户
 	u, err := l.svcCtx.UsersModel.FindOneByUsername(l.ctx, req.Username)
 	if err != nil {
 		if err == user.ErrNotFound {
@@ -46,12 +41,12 @@ func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, 
 		return nil, errors.ErrInternalError
 	}
 
-	// 3. 验证密码
+	// 2. 验证密码
 	if !utils.CheckPassword(req.Password, u.Password) {
 		return nil, errors.ErrLoginFailed
 	}
 
-	// 4. 生成 JWT Token
+	// 3. 生成 JWT Token
 	token, expireAt, err := utils.GenerateToken(
 		u.Id,
 		u.Username,
