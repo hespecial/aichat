@@ -50,8 +50,7 @@ infra-logs:
 
 # 初始化数据库
 init-db:
-	docker exec -i ai-chat-mysql mysql -uroot -p123456 ai_chat < deploy/sql/init.sql
-	@echo "✅ 数据库初始化完成"
+	./deploy/sql/init_db.sh
 
 # 重置数据库（警告：删除所有数据）
 reset-db:

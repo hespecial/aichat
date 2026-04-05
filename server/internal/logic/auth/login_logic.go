@@ -64,7 +64,6 @@ func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, 
 		User: types.UserInfo{
 			Id:       u.Id,
 			Username: u.Username,
-			Nickname: u.Nickname,
 			Avatar:   u.Avatar,
 		},
 	}, nil

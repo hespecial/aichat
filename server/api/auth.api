@@ -13,7 +13,6 @@ type (
 	RegisterRequest {
 		Username string `json:"username" validate:"required,min=3,max=20"`
 		Password string `json:"password" validate:"required,min=6,max=20"`
-		Nickname string `json:"nickname,optional" validate:"omitempty,max=50"`
 	}
 	// 注册响应
 	RegisterResponse {
@@ -35,14 +34,12 @@ type (
 	UserInfo {
 		Id       int64  `json:"id"`
 		Username string `json:"username"`
-		Nickname string `json:"nickname"`
 		Avatar   string `json:"avatar"`
 	}
 	// 用户信息响应
 	ProfileResponse {
 		Id       int64  `json:"id"`
 		Username string `json:"username"`
-		Nickname string `json:"nickname"`
 		Avatar   string `json:"avatar"`
 	}
 )

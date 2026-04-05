@@ -43,14 +43,12 @@ type (
 	}
 
 	Users struct {
-		Id        int64        `db:"id"`
-		Username  string       `db:"username"` // 用户名
-		Password  string       `db:"password"` // 密码(bcrypt)
-		Nickname  string       `db:"nickname"` // 昵称
-		Avatar    string       `db:"avatar"`   // 头像URL
-		CreatedAt time.Time    `db:"created_at"`
-		UpdatedAt time.Time    `db:"updated_at"`
-		DeletedAt sql.NullTime `db:"deleted_at"` // 软删除时间
+		Id        int64     `db:"id"`
+		Username  string    `db:"username"` // 用户名
+		Password  string    `db:"password"` // 密码(bcrypt)
+		Avatar    string    `db:"avatar"`   // 头像URL
+		CreatedAt time.Time `db:"created_at"`
+		UpdatedAt time.Time `db:"updated_at"`
 	}
 )
 
@@ -117,8 +115,8 @@ func (m *defaultUsersModel) Insert(ctx context.Context, data *Users) (sql.Result
 	usersIdKey := fmt.Sprintf("%s%v", cacheUsersIdPrefix, data.Id)
 	usersUsernameKey := fmt.Sprintf("%s%v", cacheUsersUsernamePrefix, data.Username)
 	ret, err := m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (result sql.Result, err error) {
-		query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?, ?, ?)", m.table, usersRowsExpectAutoSet)
-		return conn.ExecCtx(ctx, query, data.Username, data.Password, data.Nickname, data.Avatar, data.DeletedAt)
+		query := fmt.Sprintf("insert into %s (%s) values (?, ?, ?)", m.table, usersRowsExpectAutoSet)
+		return conn.ExecCtx(ctx, query, data.Username, data.Password, data.Avatar)
 	}, usersIdKey, usersUsernameKey)
 	return ret, err
 }
@@ -133,7 +131,7 @@ func (m *defaultUsersModel) Update(ctx context.Context, newData *Users) error {
 	usersUsernameKey := fmt.Sprintf("%s%v", cacheUsersUsernamePrefix, data.Username)
 	_, err = m.ExecCtx(ctx, func(ctx context.Context, conn sqlx.SqlConn) (result sql.Result, err error) {
 		query := fmt.Sprintf("update %s set %s where `id` = ?", m.table, usersRowsWithPlaceHolder)
-		return conn.ExecCtx(ctx, query, newData.Username, newData.Password, newData.Nickname, newData.Avatar, newData.DeletedAt, newData.Id)
+		return conn.ExecCtx(ctx, query, newData.Username, newData.Password, newData.Avatar, newData.Id)
 	}, usersIdKey, usersUsernameKey)
 	return err
 }

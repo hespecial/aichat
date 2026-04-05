@@ -17,14 +17,12 @@ type LoginResponse struct {
 type ProfileResponse struct {
 	Id       int64  `json:"id"`
 	Username string `json:"username"`
-	Nickname string `json:"nickname"`
 	Avatar   string `json:"avatar"`
 }
 
 type RegisterRequest struct {
 	Username string `json:"username" validate:"required,min=3,max=20"`
 	Password string `json:"password" validate:"required,min=6,max=20"`
-	Nickname string `json:"nickname,optional" validate:"omitempty,max=50"`
 }
 
 type RegisterResponse struct {
@@ -35,6 +33,5 @@ type RegisterResponse struct {
 type UserInfo struct {
 	Id       int64  `json:"id"`
 	Username string `json:"username"`
-	Nickname string `json:"nickname"`
 	Avatar   string `json:"avatar"`
 }

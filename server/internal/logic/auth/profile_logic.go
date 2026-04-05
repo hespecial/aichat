@@ -47,7 +47,6 @@ func (l *ProfileLogic) Profile() (resp *types.ProfileResponse, err error) {
 	return &types.ProfileResponse{
 		Id:       u.Id,
 		Username: u.Username,
-		Nickname: u.Nickname,
 		Avatar:   u.Avatar,
 	}, nil
 }

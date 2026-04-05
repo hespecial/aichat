@@ -5,8 +5,6 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SQL_FILE="$SCRIPT_DIR/init.sql"
 
 echo "=========================================="
 echo "  AI Chat 数据库重置"
@@ -30,14 +28,14 @@ if ! docker ps | grep -q ai-chat-mysql; then
     exit 1
 fi
 
-# 执行重置
+# 删除并重建数据库
 docker exec -i ai-chat-mysql mysql -uroot -p123456 -e "
 DROP DATABASE IF EXISTS ai_chat;
 CREATE DATABASE ai_chat DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci;
 "
 
-docker exec -i ai-chat-mysql mysql -uroot -p123456 ai_chat < "$SQL_FILE"
+# 执行初始化
+"$SCRIPT_DIR/init_db.sh"
 
 echo ""
 echo "✅ 数据库重置完成!"
-echo ""

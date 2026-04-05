@@ -67,7 +67,7 @@ echo "=========================================="
 
 # 正常注册
 test_case "正常注册" "POST" "/auth/register" \
-    '{"username":"testuser_'$(date +%s)'","password":"123456","nickname":"测试用户"}' \
+    '{"username":"testuser_'$(date +%s)'","password":"123456"}' \
     "0"
 
 # 用户名太短

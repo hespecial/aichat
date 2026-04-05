@@ -49,15 +49,9 @@ func (l *RegisterLogic) Register(req *types.RegisterRequest) (resp *types.Regist
 	}
 
 	// 3. 创建用户
-	nickname := req.Nickname
-	if nickname == "" {
-		nickname = req.Username
-	}
-
 	result, err := l.svcCtx.UsersModel.Insert(l.ctx, &user.Users{
 		Username: req.Username,
 		Password: hashedPassword,
-		Nickname: nickname,
 		Avatar:   "",
 	})
 	if err != nil {
