@@ -15,21 +15,31 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				// 用户登录
 				Method:  http.MethodPost,
 				Path:    "/login",
 				Handler: LoginHandler(serverCtx),
 			},
 			{
-				Method:  http.MethodGet,
-				Path:    "/profile",
-				Handler: ProfileHandler(serverCtx),
-			},
-			{
+				// 用户注册
 				Method:  http.MethodPost,
 				Path:    "/register",
 				Handler: RegisterHandler(serverCtx),
 			},
 		},
+		rest.WithPrefix("/api/auth"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 获取用户信息
+				Method:  http.MethodGet,
+				Path:    "/profile",
+				Handler: ProfileHandler(serverCtx),
+			},
+		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 		rest.WithPrefix("/api/auth"),
 	)
 }

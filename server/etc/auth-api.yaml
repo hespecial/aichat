@@ -2,16 +2,15 @@ Name: auth-api
 Host: 0.0.0.0
 Port: 8000
 
-Database:
-  Host: localhost:3306
-  User: root
-  Password: "123456"
-  DBName: ai_chat
+# 数据库配置
+DataSource: root:123456@tcp(localhost:3306)/ai_chat?charset=utf8mb4&parseTime=true&loc=Local
 
-Redis:
-  Host: localhost:6379
-  Type: node
+# Redis 缓存配置
+Cache:
+  - Host: localhost:6379
+    Type: node
 
+# JWT 认证配置
 Auth:
   AccessSecret: your-jwt-secret-key-change-in-production
   AccessExpire: 604800  # 7天

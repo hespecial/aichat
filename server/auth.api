@@ -1,17 +1,17 @@
 syntax = "v1"
 
 info (
-	title:   "AI Chat API"
-	desc:    "AI Chat 认证服务"
+	title:   "AI Chat Auth API"
+	desc:    "AI Chat 用户认证服务"
 	author:  "luxiao"
-	version: "1.0"
+	version: "v1"
 )
 
 type (
 	// 注册请求
 	RegisterRequest {
-		Username string `json:"username"`
-		Password string `json:"password"`
+		Username string `json:"username" validate:"required,min=3,max=20"`
+		Password string `json:"password" validate:"required,min=6,max=20"`
 		Nickname string `json:"nickname,optional"`
 	}
 	// 注册响应
@@ -21,8 +21,8 @@ type (
 	}
 	// 登录请求
 	LoginRequest {
-		Username string `json:"username"`
-		Password string `json:"password"`
+		Username string `json:"username" validate:"required"`
+		Password string `json:"password" validate:"required"`
 	}
 	// 用户信息
 	UserInfo {
@@ -46,17 +46,28 @@ type (
 	}
 )
 
+// 公开接口（无需认证）
 @server (
 	prefix: /api/auth
 )
 service auth-api {
-	@handler RegisterHandler
+	@doc "用户注册"
+	@handler Register
 	post /register (RegisterRequest) returns (RegisterResponse)
 
-	@handler LoginHandler
+	@doc "用户登录"
+	@handler Login
 	post /login (LoginRequest) returns (LoginResponse)
+}
 
-	@handler ProfileHandler
+// 需要认证的接口
+@server (
+	prefix: /api/auth
+	jwt:    Auth
+)
+service auth-api {
+	@doc "获取用户信息"
+	@handler Profile
 	get /profile returns (ProfileResponse)
 }
 

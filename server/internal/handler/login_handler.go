@@ -8,13 +8,21 @@ import (
 
 	"ai-chat/internal/logic"
 	"ai-chat/internal/svc"
+	"ai-chat/internal/types"
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
-func ProfileHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
+// 用户登录
+func LoginHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		l := logic.NewProfileLogic(r.Context(), svcCtx)
-		resp, err := l.Profile()
+		var req types.LoginRequest
+		if err := httpx.Parse(r, &req); err != nil {
+			httpx.ErrorCtx(r.Context(), w, err)
+			return
+		}
+
+		l := logic.NewLoginLogic(r.Context(), svcCtx)
+		resp, err := l.Login(&req)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

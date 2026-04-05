@@ -45,12 +45,12 @@ type (
 	Users struct {
 		Id        int64        `db:"id"`
 		Username  string       `db:"username"` // 用户名
-		Password  string       `db:"password"` // 密码
+		Password  string       `db:"password"` // 密码(bcrypt)
 		Nickname  string       `db:"nickname"` // 昵称
-		Avatar    string       `db:"avatar"`   // 头像
+		Avatar    string       `db:"avatar"`   // 头像URL
 		CreatedAt time.Time    `db:"created_at"`
 		UpdatedAt time.Time    `db:"updated_at"`
-		DeletedAt sql.NullTime `db:"deleted_at"`
+		DeletedAt sql.NullTime `db:"deleted_at"` // 软删除时间
 	}
 )
 

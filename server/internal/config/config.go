@@ -3,23 +3,21 @@
 
 package config
 
-import "github.com/zeromicro/go-zero/rest"
+import (
+	"github.com/zeromicro/go-zero/core/stores/cache"
+	"github.com/zeromicro/go-zero/rest"
+)
 
 type Config struct {
 	rest.RestConf
 
-	Database struct {
-		Host     string
-		User     string
-		Password string
-		DBName   string
-	}
+	// 数据库配置
+	DataSource string
 
-	Redis struct {
-		Host string
-		Type string
-	}
+	// Redis 缓存配置
+	Cache cache.CacheConf
 
+	// JWT 认证配置
 	Auth struct {
 		AccessSecret string
 		AccessExpire int64

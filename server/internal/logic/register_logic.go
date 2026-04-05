@@ -22,6 +22,7 @@ type RegisterLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// 用户注册
 func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RegisterLogic {
 	return &RegisterLogic{
 		Logger: logx.WithContext(ctx),
@@ -45,12 +46,14 @@ func (l *RegisterLogic) Register(req *types.RegisterRequest) (resp *types.Regist
 		return nil, errors.New("用户名已存在")
 	}
 	if !errors.Is(err, model.ErrNotFound) {
-		return nil, errors.New("查询用户失败")
+		l.Logger.Errorf("查询用户失败: %v", err)
+		return nil, errors.New("系统繁忙，请稍后重试")
 	}
 
 	// 3. 加密密码
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
+		l.Logger.Errorf("密码加密失败: %v", err)
 		return nil, errors.New("密码加密失败")
 	}
 
@@ -67,6 +70,7 @@ func (l *RegisterLogic) Register(req *types.RegisterRequest) (resp *types.Regist
 		DeletedAt: sql.NullTime{Valid: false},
 	})
 	if err != nil {
+		l.Logger.Errorf("创建用户失败: %v", err)
 		return nil, errors.New("创建用户失败")
 	}
 

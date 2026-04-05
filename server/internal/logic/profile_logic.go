@@ -20,6 +20,7 @@ type ProfileLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// 获取用户信息
 func NewProfileLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ProfileLogic {
 	return &ProfileLogic{
 		Logger: logx.WithContext(ctx),
@@ -29,12 +30,13 @@ func NewProfileLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ProfileLo
 }
 
 func (l *ProfileLogic) Profile() (resp *types.ProfileResponse, err error) {
-	// 从上下文获取用户ID（由 JWT 中间件注入）
+	// 从上下文获取用户ID（由 go-zero JWT 中间件自动注入）
 	userIdVal := l.ctx.Value("userId")
 	if userIdVal == nil {
 		return nil, errors.New("未登录")
 	}
 
+	// 处理不同类型的 userId
 	var userId int64
 	switch v := userIdVal.(type) {
 	case int64:

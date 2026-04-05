@@ -22,6 +22,7 @@ type LoginLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// 用户登录
 func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic {
 	return &LoginLogic{
 		Logger: logx.WithContext(ctx),
@@ -48,7 +49,7 @@ func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, 
 		return nil, errors.New("用户名或密码错误")
 	}
 
-	// 4. 生成 Token
+	// 4. 生成 JWT Token
 	now := time.Now().Unix()
 	expireAt := now + l.svcCtx.Config.Auth.AccessExpire
 
@@ -61,7 +62,8 @@ func (l *LoginLogic) Login(req *types.LoginRequest) (resp *types.LoginResponse, 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(l.svcCtx.Config.Auth.AccessSecret))
 	if err != nil {
-		return nil, errors.New("生成Token失败")
+		l.Logger.Errorf("生成Token失败: %v", err)
+		return nil, errors.New("登录失败")
 	}
 
 	// 5. 返回响应
