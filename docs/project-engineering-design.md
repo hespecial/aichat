@@ -31,7 +31,81 @@ AI Chat 是一个基于大语言模型的角色扮演对话平台，支持用户
 
 ---
 
-## 二、项目整体结构
+## 二、分层设计规范
+
+本项目采用**分层设计、逐层细化**的方式进行开发。顶层工程化规范定义整体骨架，各子工程和模块独立进行设计和实现。
+
+### 2.1 设计层级
+
+```
+┌─────────────────────────────────────────────────────────┐
+│ Level 0: 顶层工程化规范                                   │
+│ docs/project-engineering-design.md                      │
+│ - 项目目录结构、Git规范、编码规范、通用脚本                │
+└─────────────────────────────────────────────────────────┘
+                           │
+        ┌──────────────────┼──────────────────┐
+        ▼                  ▼                  ▼
+┌───────────────┐  ┌───────────────┐  ┌───────────────┐
+│ Level 1       │  │ Level 1       │  │ Level 1       │
+│ web/docs/     │  │ server/docs/  │  │ ai-service/   │
+│ web-overall-  │  │ server-overall│  │ docs/         │
+│ design.md     │  │ -design.md    │  │ ai-service-   │
+│               │  │               │  │ overall-      │
+│ 子工程总体设计 │  │ 子工程总体设计 │  │ design.md     │
+└───────┬───────┘  └───────┬───────┘  └───────┬───────┘
+        │                  │                  │
+        ▼                  ▼                  ▼
+┌───────────────┐  ┌───────────────┐  ┌───────────────┐
+│ Level 2       │  │ Level 2       │  │ Level 2       │
+│ modules/      │  │ modules/      │  │ modules/      │
+│ - auth        │  │ - auth        │  │ - dialogue    │
+│ - chat        │  │ - character   │  │ - mcp         │
+│ - audio       │  │ - conversation│  │ - tts/stt     │
+│               │  │ - ws          │  │ - llm         │
+│ 模块详细设计   │  │ 模块详细设计   │  │ 模块详细设计   │
+└───────────────┘  └───────────────┘  └───────────────┘
+```
+
+### 2.2 设计文档规范
+
+| 层级 | 文件位置 | 内容要求 |
+|------|----------|----------|
+| Level 0 | `docs/project-engineering-design.md` | 目录结构、Git规范、编码规范、通用脚本 |
+| Level 1 | `{子工程}/docs/{子工程}-overall-design.md` | 子工程架构、模块划分、模块依赖、执行顺序 |
+| Level 2 | `{子工程}/docs/modules/{模块}-design.md` | 模块功能设计、接口定义、实现方案 |
+
+### 2.3 Superpower使用规则
+
+**最小执行单位**：子工程下的单个模块
+
+```bash
+# 正确：以模块为单位进行brainstorming和planning
+/brainstorming server/docs/modules/auth-module-design.md
+/brainstorming ai-service/docs/modules/mcp-module-design.md
+
+# 错误：跨子工程或跨模块
+/brainstorming 整个项目
+/brainstorming server整个服务
+```
+
+### 2.4 开发流程
+
+```
+1. 完成顶层工程化规范（本设计文档）          ✓ 已完成
+2. 为每个子工程编写总体设计文档
+   - web/docs/web-overall-design.md
+   - server/docs/server-overall-design.md
+   - ai-service/docs/ai-service-overall-design.md
+3. 按优先级顺序，对每个模块进行详细设计和实现
+   - 使用 /brainstorming 进行模块设计
+   - 使用 /writing-plans 生成实现计划
+   - 使用 /executing-plans 执行实现
+```
+
+---
+
+## 三、项目整体结构
 
 ```
 ai-chat/
@@ -846,9 +920,44 @@ docker-compose -f deploy/docker-compose.yaml logs -f
 | 类别 | 选择 |
 |------|------|
 | **项目结构** | Monorepo单仓库，三服务平铺 |
+| **设计方式** | 分层设计，模块为最小执行单位 |
 | **Git规范** | main + feature分支，Conventional Commits |
 | **前端** | Vue 3 + TypeScript + Pinia + Vite |
 | **后端** | Go + Go-Zero，标准分层架构 |
 | **AI服务** | Python + uv + gRPC |
 | **基础设施** | MySQL + Redis (Docker) |
 | **部署** | Docker Compose |
+
+---
+
+## 十一、后续设计文档索引
+
+> 以下文档将在各子工程设计阶段生成
+
+### 11.1 前端（web/）
+| 文档 | 状态 | 说明 |
+|------|------|------|
+| `web/docs/web-overall-design.md` | 待创建 | 前端总体设计 |
+| `web/docs/modules/auth-module-design.md` | 待创建 | 认证模块 |
+| `web/docs/modules/chat-module-design.md` | 待创建 | 聊天模块 |
+| `web/docs/modules/audio-module-design.md` | 待创建 | 音频模块 |
+| `web/docs/modules/character-module-design.md` | 待创建 | 角色模块 |
+
+### 11.2 后端（server/）
+| 文档 | 状态 | 说明 |
+|------|------|------|
+| `server/docs/server-overall-design.md` | 待创建 | 后端总体设计 |
+| `server/docs/modules/auth-module-design.md` | 待创建 | 认证模块 |
+| `server/docs/modules/character-module-design.md` | 待创建 | 角色模块 |
+| `server/docs/modules/conversation-module-design.md` | 待创建 | 会话模块 |
+| `server/docs/modules/ws-module-design.md` | 待创建 | WebSocket模块 |
+
+### 11.3 AI服务（ai-service/）
+| 文档 | 状态 | 说明 |
+|------|------|------|
+| `ai-service/docs/ai-service-overall-design.md` | 待创建 | AI服务总体设计 |
+| `ai-service/docs/modules/dialogue-engine-module-design.md` | 待创建 | 对话引擎 |
+| `ai-service/docs/modules/mcp-module-design.md` | 待创建 | MCP技能系统 |
+| `ai-service/docs/modules/tts-module-design.md` | 待创建 | TTS适配层 |
+| `ai-service/docs/modules/stt-module-design.md` | 待创建 | STT适配层 |
+| `ai-service/docs/modules/llm-module-design.md` | 待创建 | LLM适配层 |
