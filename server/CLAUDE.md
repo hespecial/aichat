@@ -16,15 +16,17 @@
 ```
 server/
 ├── api/                     # API 定义文件
-│   └── auth.api             # 认证/角色/会话 API
+│   └── auth.api             # 认证 API 定义
 ├── common/                  # 公共组件
 │   ├── errors/              # 统一错误码
 │   │   └── errors.go
 │   ├── response/            # 统一响应格式
 │   │   └── response.go
-│   └── utils/               # 工具函数
-│       ├── password.go      # bcrypt 密码工具
-│       └── jwt.go           # JWT Token 生成
+│   ├── utils/               # 工具函数
+│   │   ├── password.go      # bcrypt 密码工具
+│   │   └── jwt.go           # JWT Token 生成
+│   └── validator/           # 参数校验器
+│       └── validator.go
 ├── etc/                     # 配置文件
 │   └── aichat.yaml
 ├── internal/
@@ -34,15 +36,13 @@ server/
 │   ├── svc/                 # 服务上下文
 │   └── types/               # 类型定义
 ├── model/                   # 数据模型层（按业务模块组织）
-│   ├── user/                # 用户模块
-│   │   ├── users_model.go       # 自定义方法
-│   │   ├── users_model_gen.go   # goctl 生成（不修改）
-│   │   └── vars.go              # 错误变量
-│   ├── character/           # 角色模块（待创建）
-│   ├── conversation/        # 会话模块（待创建）
-│   └── message/             # 消息模块（待创建）
-├── schema/                  # SQL DDL 文件
-└── aichat.go                # 入口文件（goctl 生成）
+│   └── user/                # 用户模块
+│       ├── users_model.go       # 自定义方法
+│       ├── users_model_gen.go   # goctl 生成（不修改）
+│       └── vars.go              # 错误变量
+├── scripts/                 # 开发脚本
+│   └── test_api.sh          # API 测试脚本
+└── aichat.go                # 入口文件
 ```
 
 ## Model 层规范

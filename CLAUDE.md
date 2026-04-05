@@ -45,9 +45,9 @@ ai-chat/
 │   ├── docker-compose.yaml
 │   ├── docker-compose.infra.yaml
 │   └── sql/                # SQL 文件
-│       ├── init.sql        # 初始化脚本（Docker 启动自动执行）
+│       ├── init_db.sh      # 初始化数据库脚本
 │       ├── reset_db.sh     # 重置数据库脚本
-│       ├── tables/         # 按表拆分的 DDL（参考用）
+│       ├── tables/         # 按表拆分的 DDL
 │       │   ├── users.sql
 │       │   ├── characters.sql
 │       │   ├── conversations.sql
@@ -203,9 +203,10 @@ Phase 6: 整合与优化
 
 ```bash
 # 基础设施
-make infra         # 启动 MySQL + Redis + Adminer
+make infra         # 启动 MySQL + Redis
 make infra-down    # 停止基础设施
-make init-db       # 初始化数据库
+make init-db       # 初始化数据库（创建表+导入种子数据）
+make reset-db      # 重置数据库（交互式确认）
 
 # 依赖安装
 make deps          # 安装所有依赖
@@ -214,6 +215,9 @@ make deps          # 安装所有依赖
 cd web && npm run dev                       # 前端
 cd server && go run aichat.go -f etc/aichat.yaml  # 后端
 cd ai-service && uv run python -m app.main  # AI服务
+
+# 测试
+make test-api      # 运行 API 测试脚本
 
 # Proto生成
 make proto
