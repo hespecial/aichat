@@ -1,4 +1,4 @@
-Name: ai-chat
+Name: auth-api
 Host: 0.0.0.0
 Port: 8000
 
@@ -10,10 +10,8 @@ Database:
 
 Redis:
   Host: localhost:6379
+  Type: node
 
 Auth:
-  Secret: your-jwt-secret-key
-  Expire: 604800  # 7天
-
-AiService:
-  Host: localhost:50051
+  AccessSecret: your-jwt-secret-key-change-in-production
+  AccessExpire: 604800  # 7天

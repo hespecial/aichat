@@ -1,0 +1,62 @@
+syntax = "v1"
+
+info (
+	title:   "AI Chat API"
+	desc:    "AI Chat 认证服务"
+	author:  "luxiao"
+	version: "1.0"
+)
+
+type (
+	// 注册请求
+	RegisterRequest {
+		Username string `json:"username"`
+		Password string `json:"password"`
+		Nickname string `json:"nickname,optional"`
+	}
+	// 注册响应
+	RegisterResponse {
+		UserId   int64  `json:"userId"`
+		Username string `json:"username"`
+	}
+	// 登录请求
+	LoginRequest {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	// 用户信息
+	UserInfo {
+		Id       int64  `json:"id"`
+		Username string `json:"username"`
+		Nickname string `json:"nickname"`
+		Avatar   string `json:"avatar"`
+	}
+	// 登录响应
+	LoginResponse {
+		Token    string   `json:"token"`
+		ExpireAt int64    `json:"expireAt"`
+		User     UserInfo `json:"user"`
+	}
+	// 用户信息响应
+	ProfileResponse {
+		Id       int64  `json:"id"`
+		Username string `json:"username"`
+		Nickname string `json:"nickname"`
+		Avatar   string `json:"avatar"`
+	}
+)
+
+@server (
+	prefix: /api/auth
+)
+service auth-api {
+	@handler RegisterHandler
+	post /register (RegisterRequest) returns (RegisterResponse)
+
+	@handler LoginHandler
+	post /login (LoginRequest) returns (LoginResponse)
+
+	@handler ProfileHandler
+	get /profile returns (ProfileResponse)
+}
+
