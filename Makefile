@@ -1,4 +1,4 @@
-.PHONY: infra infra-down infra-logs init-db deps build clean install-uv help test-api
+.PHONY: infra infra-down infra-logs init-db reset-db deps build clean install-uv help test-api
 
 # 默认目标
 help:
@@ -8,7 +8,8 @@ help:
 	@echo "  make infra        启动 MySQL + Redis + Adminer"
 	@echo "  make infra-down   停止基础设施"
 	@echo "  make infra-logs   查看基础设施日志"
-	@echo "  make init-db      初始化数据库"
+	@echo "  make init-db      初始化数据库（首次启动自动执行）"
+	@echo "  make reset-db     重置数据库（删除所有数据）"
 	@echo ""
 	@echo "依赖:"
 	@echo "  make deps         安装所有依赖"
@@ -51,6 +52,10 @@ infra-logs:
 init-db:
 	docker exec -i ai-chat-mysql mysql -uroot -p123456 ai_chat < deploy/sql/init.sql
 	@echo "✅ 数据库初始化完成"
+
+# 重置数据库（警告：删除所有数据）
+reset-db:
+	./deploy/sql/reset_db.sh
 
 # 生成 protobuf
 proto:

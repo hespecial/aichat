@@ -186,12 +186,17 @@ go run aichat.go -f etc/aichat.yaml    # 启动服务
 
 # 代码生成
 goctl api go -api api/auth.api -dir . --style go_zero   # 从 .api 生成代码
-goctl model mysql ddl -src schema/users.sql -dir model/user --style go_zero -cache  # 生成 model
+
+# Model 生成（DDL 文件在 deploy/sql/tables/ 目录）
+goctl model mysql ddl -src ../deploy/sql/tables/users.sql -dir model/user --style go_zero -cache
 
 # 构建和测试
 go mod tidy                          # 整理依赖
 go build -o bin/server .             # 构建
 go test ./...                        # 运行测试
+
+# API 测试
+make test-api                        # 运行 API 测试脚本
 ```
 
 ## 相关资源

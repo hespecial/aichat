@@ -44,7 +44,16 @@ ai-chat/
 ├── deploy/                 # 部署配置
 │   ├── docker-compose.yaml
 │   ├── docker-compose.infra.yaml
-│   └── sql/init.sql
+│   └── sql/                # SQL 文件
+│       ├── init.sql        # 初始化脚本（Docker 启动自动执行）
+│       ├── reset_db.sh     # 重置数据库脚本
+│       ├── tables/         # 按表拆分的 DDL（参考用）
+│       │   ├── users.sql
+│       │   ├── characters.sql
+│       │   ├── conversations.sql
+│       │   └── messages.sql
+│       └── seeds/          # 种子数据
+│           └── characters.sql
 ├── scripts/                # 开发脚本
 ├── docs/                   # 项目文档
 ├── Makefile
