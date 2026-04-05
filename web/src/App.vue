@@ -1,18 +1,15 @@
-<script setup lang="ts">
-// AI Chat - 角色扮演对话平台
-</script>
-
 <template>
-  <div id="app">
-    <h1>AI Chat</h1>
-    <p>项目初始化中...</p>
-  </div>
+  <RouterView />
 </template>
 
-<style>
-#app {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  text-align: center;
-  padding: 2rem;
-}
-</style>
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+
+onMounted(() => {
+  // 初始化时恢复登录状态
+  userStore.initFromStorage()
+})
+</script>
