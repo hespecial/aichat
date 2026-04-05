@@ -34,7 +34,7 @@ server/
 │   ├── conversation/        # 会话模块（待创建）
 │   └── message/             # 消息模块（待创建）
 ├── schema/                  # SQL DDL 文件
-└── main.go                  # 入口文件
+└── aichat.go                # 入口文件（goctl 生成）
 ```
 
 ## Model 层规范
@@ -117,10 +117,6 @@ var (
 | 用户注册 | POST /api/v1/auth/register | ✅ 已完成 |
 | 用户登录 | POST /api/v1/auth/login | ⬜ 待实现 |
 | 用户信息 | GET /api/v1/auth/profile | ⬜ 骨架已生成 |
-| 角色列表 | GET /api/v1/characters | ⬜ 骨架已生成 |
-| 角色详情 | GET /api/v1/characters/:id | ⬜ 骨架已生成 |
-| 创建会话 | POST /api/v1/conversations | ⬜ 骨架已生成 |
-| 会话列表 | GET /api/v1/conversations | ⬜ 骨架已生成 |
 
 ## 配置文件
 
@@ -153,7 +149,7 @@ AiService:
 
 ```bash
 # 开发运行
-go run main.go -f etc/aichat.yaml    # 启动服务
+go run aichat.go -f etc/aichat.yaml    # 启动服务
 
 # 代码生成
 goctl api go -api api/auth.api -dir . --style go_zero   # 从 .api 生成代码

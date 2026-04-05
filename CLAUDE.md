@@ -198,8 +198,8 @@ make init-db       # 初始化数据库
 make deps          # 安装所有依赖
 
 # 开发
-cd web && npm run dev                    # 前端
-cd server && go run main.go              # 后端
+cd web && npm run dev                       # 前端
+cd server && go run aichat.go -f etc/aichat.yaml  # 后端
 cd ai-service && uv run python -m app.main  # AI服务
 
 # Proto生成
