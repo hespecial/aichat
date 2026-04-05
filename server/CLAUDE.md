@@ -17,6 +17,14 @@
 server/
 ├── api/                     # API 定义文件
 │   └── auth.api             # 认证/角色/会话 API
+├── common/                  # 公共组件
+│   ├── errors/              # 统一错误码
+│   │   └── errors.go
+│   ├── response/            # 统一响应格式
+│   │   └── response.go
+│   └── utils/               # 工具函数
+│       ├── password.go      # bcrypt 密码工具
+│       └── jwt.go           # JWT Token 生成
 ├── etc/                     # 配置文件
 │   └── aichat.yaml
 ├── internal/
@@ -105,7 +113,7 @@ var (
 
 | 模块 | 状态 | 说明 |
 |------|------|------|
-| user | ✅ 进行中 | 注册接口完成，登录接口待实现 |
+| auth | ✅ 完成 | 注册/登录/用户信息 |
 | character | ⬜ 未开始 | 角色管理 |
 | conversation | ⬜ 未开始 | 会话管理 |
 | ws | ⬜ 未开始 | WebSocket 通信 |
@@ -115,8 +123,33 @@ var (
 | 接口 | 路径 | 状态 |
 |------|------|------|
 | 用户注册 | POST /api/v1/auth/register | ✅ 已完成 |
-| 用户登录 | POST /api/v1/auth/login | ⬜ 待实现 |
-| 用户信息 | GET /api/v1/auth/profile | ⬜ 骨架已生成 |
+| 用户登录 | POST /api/v1/auth/login | ✅ 已完成 |
+| 用户信息 | GET /api/v1/auth/profile | ✅ 已完成 (需JWT) |
+
+### API 响应格式
+
+所有接口统一使用以下格式：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": { ... }
+}
+```
+
+### 错误码定义
+
+| 错误码 | HTTP状态 | 说明 |
+|--------|----------|------|
+| 0 | 200 | 成功 |
+| 1001 | 400 | 参数错误 |
+| 1002 | 400 | 用户名已存在 |
+| 1003 | 401 | 用户名或密码错误 |
+| 1004 | 401 | Token无效 |
+| 1005 | 401 | Token已过期 |
+| 1006 | 404 | 用户不存在 |
+| 1000 | 500 | 服务器内部错误 |
 
 ## 配置文件
 
