@@ -1,4 +1,4 @@
-.PHONY: infra infra-down infra-logs init-db reset-db deps build clean install-uv help test-api
+.PHONY: infra infra-down infra-logs init-db reset-db deps build clean install-uv help test-api dev dev-stop
 
 # 默认目标
 help:
@@ -16,8 +16,10 @@ help:
 	@echo "  make install-uv   安装 uv 包管理器"
 	@echo ""
 	@echo "开发:"
-	@echo "  make dev-web      启动前端开发服务器"
-	@echo "  make dev-server   启动后端服务"
+	@echo "  make dev          一键启动前后端开发服务"
+	@echo "  make dev-stop     停止所有开发服务"
+	@echo "  make dev-web      仅启动前端 (http://localhost:5173)"
+	@echo "  make dev-server   仅启动后端 (http://localhost:8000)"
 	@echo "  make dev-ai       启动 AI 服务"
 	@echo ""
 	@echo "测试:"
@@ -67,12 +69,29 @@ deps: install-uv
 	cd ai-service && uv sync
 	@echo "✅ 所有依赖安装完成"
 
-# 开发命令
+# 一键启动前后端开发服务
+dev:
+	@echo "🚀 启动前后端开发服务..."
+	@make infra 2>/dev/null || true
+	@echo "启动后端服务 (http://localhost:8000)..."
+	@cd server && go run main.go -f etc/aichat.yaml &
+	@sleep 2
+	@echo "启动前端服务 (http://localhost:5173)..."
+	@cd web && npm run dev
+
+# 一键停止所有开发服务
+dev-stop:
+	@echo "🛑 停止所有开发服务..."
+	@pkill -f "go run.*aichat" 2>/dev/null || true
+	@pkill -f "vite" 2>/dev/null || true
+	@echo "✅ 所有服务已停止"
+
+# 单独启动
 dev-web:
 	cd web && npm run dev
 
 dev-server:
-	cd server && go run main.go
+	cd server && go run main.go -f etc/aichat.yaml
 
 dev-ai:
 	cd ai-service && uv run python -m app.main
