@@ -930,34 +930,90 @@ docker-compose -f deploy/docker-compose.yaml logs -f
 
 ---
 
-## 十一、后续设计文档索引
+## 十一、模块开发顺序与进展追踪
 
-> 以下文档将在各子工程设计阶段生成
+### 11.1 开发原则
 
-### 11.1 前端（web/）
-| 文档 | 状态 | 说明 |
-|------|------|------|
-| `web/docs/web-overall-design.md` | 待创建 | 前端总体设计 |
-| `web/docs/modules/auth-module-design.md` | 待创建 | 认证模块 |
-| `web/docs/modules/chat-module-design.md` | 待创建 | 聊天模块 |
-| `web/docs/modules/audio-module-design.md` | 待创建 | 音频模块 |
-| `web/docs/modules/character-module-design.md` | 待创建 | 角色模块 |
+```
+单个模块完整流程：
+┌─────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐
+│  设计   │ → │  开发   │ → │  测试   │ → │  验证   │
+│/brain   │   │/execute │   │  run    │   │  demo   │
+└─────────┘   └─────────┘   └─────────┘   └─────────┘
+      │
+      └─ 完成后进入下一个模块
+```
 
-### 11.2 后端（server/）
-| 文档 | 状态 | 说明 |
-|------|------|------|
-| `server/docs/server-overall-design.md` | 待创建 | 后端总体设计 |
-| `server/docs/modules/auth-module-design.md` | 待创建 | 认证模块 |
-| `server/docs/modules/character-module-design.md` | 待创建 | 角色模块 |
-| `server/docs/modules/conversation-module-design.md` | 待创建 | 会话模块 |
-| `server/docs/modules/ws-module-design.md` | 待创建 | WebSocket模块 |
+### 11.2 模块依赖与开发顺序
 
-### 11.3 AI服务（ai-service/）
-| 文档 | 状态 | 说明 |
-|------|------|------|
-| `ai-service/docs/ai-service-overall-design.md` | 待创建 | AI服务总体设计 |
-| `ai-service/docs/modules/dialogue-engine-module-design.md` | 待创建 | 对话引擎 |
-| `ai-service/docs/modules/mcp-module-design.md` | 待创建 | MCP技能系统 |
-| `ai-service/docs/modules/tts-module-design.md` | 待创建 | TTS适配层 |
-| `ai-service/docs/modules/stt-module-design.md` | 待创建 | STT适配层 |
-| `ai-service/docs/modules/llm-module-design.md` | 待创建 | LLM适配层 |
+```
+Phase 0: 项目初始化（基础设施）
+├── 0.1 项目骨架搭建
+└── 0.2 基础设施服务 (MySQL/Redis)
+
+Phase 1: 核心用户体系
+├── 1.1 server/auth      # 后端认证模块 ← 从这里开始
+└── 1.2 web/auth         # 前端登录注册页
+
+Phase 2: 角色系统
+├── 2.1 server/character # 后端角色管理
+└── 2.2 web/character    # 前端角色大厅
+
+Phase 3: 核心对话流程
+├── 3.1 server/conversation   # 后端会话管理
+├── 3.2 ai-service/llm        # LLM适配层
+├── 3.3 ai-service/dialogue   # 对话编排引擎
+├── 3.4 server/ws             # WebSocket通信
+└── 3.5 web/chat              # 前端聊天页（文字流）
+
+Phase 4: 语音交互
+├── 4.1 ai-service/tts        # TTS适配层
+├── 4.2 ai-service/stt        # STT适配层
+└── 4.3 web/audio             # 前端音频组件
+
+Phase 5: 技能系统
+├── 5.1 ai-service/mcp        # MCP技能引擎
+└── 5.2 web/skill             # 前端技能展示
+
+Phase 6: 整合与优化
+└── 6.1 全流程联调与部署
+```
+
+### 11.3 当前进展
+
+| 阶段 | 模块 | 状态 | 设计文档 |
+|------|------|------|----------|
+| Phase 0 | 项目初始化 | ⏳ 待开始 | - |
+| Phase 1 | server/auth | ⬜ 未开始 | - |
+| Phase 1 | web/auth | ⬜ 未开始 | - |
+| Phase 2 | server/character | ⬜ 未开始 | - |
+| Phase 2 | web/character | ⬜ 未开始 | - |
+| Phase 3 | server/conversation | ⬜ 未开始 | - |
+| Phase 3 | ai-service/llm | ⬜ 未开始 | - |
+| Phase 3 | ai-service/dialogue | ⬜ 未开始 | - |
+| Phase 3 | server/ws | ⬜ 未开始 | - |
+| Phase 3 | web/chat | ⬜ 未开始 | - |
+| Phase 4 | ai-service/tts | ⬜ 未开始 | - |
+| Phase 4 | ai-service/stt | ⬜ 未开始 | - |
+| Phase 4 | web/audio | ⬜ 未开始 | - |
+| Phase 5 | ai-service/mcp | ⬜ 未开始 | - |
+| Phase 5 | web/skill | ⬜ 未开始 | - |
+| Phase 6 | 整合优化 | ⬜ 未开始 | - |
+
+**图例：** ⬜ 未开始 | ⏳ 进行中 | ✅ 已完成
+
+---
+
+## 下一步行动
+
+**当前推荐：Phase 0 - 项目初始化**
+
+```
+/brainstorming 初始化项目骨架和基础设施
+```
+
+这将创建：
+- 三个子工程的基础目录结构
+- Makefile 和开发脚本
+- Docker Compose 基础设施配置
+- 数据库初始化脚本
