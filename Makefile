@@ -82,7 +82,9 @@ dev:
 # 一键停止所有开发服务
 dev-stop:
 	@echo "🛑 停止所有开发服务..."
-	@pkill -f "go run.*aichat" 2>/dev/null || true
+	@lsof -ti:8000 | xargs kill -9 2>/dev/null || true
+	@lsof -ti:5173 | xargs kill -9 2>/dev/null || true
+	@pkill -f "aichat" 2>/dev/null || true
 	@pkill -f "vite" 2>/dev/null || true
 	@echo "✅ 所有服务已停止"
 
