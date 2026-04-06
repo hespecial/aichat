@@ -240,6 +240,28 @@ Phase 6: 整合与优化
 | conversations | 会话表 | user_id → users.id |
 | messages | 消息表 | conversation_id → conversations.id |
 
+## 工作目录规则
+
+**重要：** 各子工程独立，命令必须在正确目录执行。
+
+| 目录 | 命令类型 | 示例 |
+|------|----------|------|
+| `ai-chat/` (根目录) | Makefile | `make infra`, `make init-db`, `make dev` |
+| `server/` | Go | `go run aichat.go -f etc/aichat.yaml`, `goctl api go ...` |
+| `web/` | npm | `npm run dev`, `npm run build` |
+| `ai-service/` | uv | `uv run python -m app.main`, `uv sync` |
+
+**Bash 命令规范：** 必须使用 `cd <目录> && <命令>` 或绝对路径确保工作目录正确。
+
+```bash
+# 正确示例
+cd /Users/luxiao/project/ai-chat/server && go run aichat.go -f etc/aichat.yaml
+cd /Users/luxiao/project/ai-chat/web && npm run dev
+
+# 错误示例（在错误目录执行）
+go run aichat.go  # ❌ 如果当前不在 server/ 目录
+```
+
 ## 常用命令
 
 ```bash
