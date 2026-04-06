@@ -98,29 +98,35 @@ fix(voice): 修复音频播放队列顺序问题
 采用**分层设计、逐层细化**的方式：
 
 ```
-Level 0: CLAUDE.md                              # 顶层项目指南（本文件）
-    │
-Level 1: {子工程}/CLAUDE.md                     # 子工程上下文指南
-    │
-Level 2: {子工程}/docs/{子工程}-overall-design.md  # 子工程总体设计
-    │
-Level 3: {子工程}/docs/modules/{模块}-design.md   # 模块详细设计
-```
-
-### 子工程 CLAUDE.md 结构
-
-每个子工程应包含自己的 `CLAUDE.md`，提供该子工程的专属上下文：
-
-```
 ai-chat/
-├── CLAUDE.md              # 顶层：项目概述 + 全局规范
-├── web/
-│   └── CLAUDE.md          # 前端专属：组件规范、状态管理、API调用方式
-├── server/
-│   └── CLAUDE.md          # 后端专属：Go-Zero规范、数据库操作、错误处理
-└── ai-service/
-    └── CLAUDE.md          # AI服务专属：gRPC接口、MCP规范、LLM/TTS/STT配置
+├── CLAUDE.md                           # Level 0: 顶层项目指南（本文件）
+├── docs/
+│   ├── project-engineering-design.md   # Level 1: 项目工程化设计
+│   ├── superpowers/
+│   │   ├── specs/                      # Level 2: 模块设计规范
+│   │   │   ├── 2026-04-05-auth-backend-design.md
+│   │   │   ├── 2026-04-05-auth-frontend-design.md
+│   │   │   └── 2026-04-06-character-backend-design.md
+│   │   └── plans/                      # Level 3: 模块实现计划
+│   │       ├── 2026-04-05-auth-backend-implementation.md
+│   │       └── 2026-04-06-character-backend-implementation.md
+│   └── modules/                        # Level 3: 模块详细设计（可选）
+├── web/CLAUDE.md                       # 子工程上下文指南
+├── server/CLAUDE.md                    # 子工程上下文指南
+└── ai-service/CLAUDE.md                # 子工程上下文指南
 ```
+
+### 文档层次说明
+
+| 层级 | 位置 | 内容 |
+|------|------|------|
+| Level 0 | `CLAUDE.md` | 项目概述、全局规范、当前进展 |
+| Level 1 | `docs/project-engineering-design.md` | 工程化设计、技术选型 |
+| Level 2 | `docs/superpowers/specs/*.md` | 模块设计规范（接口、数据结构） |
+| Level 3 | `docs/superpowers/plans/*.md` | 模块实现计划（步骤、检查点） |
+| 子工程 | `{子工程}/CLAUDE.md` | 子工程专属上下文（技术栈、命令、进展） |
+
+### 子工程 CLAUDE.md 内容要求
 
 **子工程 CLAUDE.md 内容要求：**
 1. 该子工程的技术栈和依赖
@@ -303,21 +309,18 @@ make proto
 | `docs/project-engineering-design.md` | 顶层工程化设计规范 |
 | `/Users/luxiao/Downloads/AI Chat.docx` | 原始需求文档 |
 
-### 子工程文档（渐进式创建）
+### 子工程文档
 | 文档 | 说明 | 状态 |
 |------|------|------|
 | `web/CLAUDE.md` | 前端子工程指南 | ✅ 已创建 |
-| `web/docs/web-overall-design.md` | 前端总体设计 | 待创建 |
 | `server/CLAUDE.md` | 后端子工程指南 | ✅ 已创建 |
-| `server/docs/server-overall-design.md` | 后端总体设计 | 待创建 |
 | `ai-service/CLAUDE.md` | AI服务子工程指南 | ✅ 已创建 |
-| `ai-service/docs/ai-service-overall-design.md` | AI服务总体设计 | 待创建 |
 
-### Superpowers 文档
+### 模块设计文档
 | 文档 | 说明 |
 |------|------|
-| `docs/superpowers/specs/` | 设计规范文档 |
-| `docs/superpowers/plans/` | 实现计划文档 |
+| `docs/superpowers/specs/` | 模块设计规范（接口、数据结构） |
+| `docs/superpowers/plans/` | 模块实现计划（步骤、检查点） |
 
 ### 知识库
 | 文档 | 说明 |
