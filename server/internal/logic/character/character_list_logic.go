@@ -28,7 +28,25 @@ func NewCharacterListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Cha
 }
 
 func (l *CharacterListLogic) CharacterList() (resp *types.CharacterListResponse, err error) {
-	// todo: add your logic here and delete this line
+	// 查询所有角色
+	characters, err := l.svcCtx.CharactersModel.FindAll(l.ctx)
+	if err != nil {
+		l.Errorf("failed to find all characters: %v", err)
+		return nil, err
+	}
 
-	return
+	// 转换为响应格式
+	briefs := make([]types.CharacterBrief, 0, len(characters))
+	for _, c := range characters {
+		briefs = append(briefs, types.CharacterBrief{
+			Id:          c.Id,
+			Name:        c.Name,
+			Description: c.Description.String,
+			Avatar:      c.Avatar,
+		})
+	}
+
+	return &types.CharacterListResponse{
+		Characters: briefs,
+	}, nil
 }
