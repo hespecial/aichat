@@ -1,6 +1,6 @@
 -- 角色表
 CREATE TABLE IF NOT EXISTS characters (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL COMMENT '角色名称',
     description TEXT COMMENT '角色描述',
     greeting VARCHAR(255) DEFAULT '' COMMENT '招呼语',
@@ -10,5 +10,6 @@ CREATE TABLE IF NOT EXISTS characters (
     voice_id BIGINT COMMENT '音色ID',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
     INDEX idx_voice_id (voice_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
