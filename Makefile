@@ -74,7 +74,7 @@ dev:
 	@echo "🚀 启动前后端开发服务..."
 	@make infra 2>/dev/null || true
 	@echo "启动后端服务 (http://localhost:8000)..."
-	@cd server && go run main.go -f etc/aichat.yaml &
+	@cd server && go run aichat.go -f etc/aichat.yaml &
 	@sleep 2
 	@echo "启动前端服务 (http://localhost:5173)..."
 	@cd web && npm run dev
