@@ -95,36 +95,16 @@ fix(voice): 修复音频播放队列顺序问题
 
 ## 分层设计规范
 
-采用**分层设计、逐层细化**的方式：
-
 ```
 ai-chat/
-├── CLAUDE.md                           # Level 0: 顶层项目指南（本文件）
+├── CLAUDE.md                           # 项目指南（本文件）
 ├── docs/
-│   ├── project-engineering-design.md   # Level 1: 项目工程化设计
-│   ├── superpowers/
-│   │   ├── specs/                      # Level 2: 模块设计规范
-│   │   │   ├── 2026-04-05-auth-backend-design.md
-│   │   │   ├── 2026-04-05-auth-frontend-design.md
-│   │   │   └── 2026-04-06-character-backend-design.md
-│   │   └── plans/                      # Level 3: 模块实现计划
-│   │       ├── 2026-04-05-auth-backend-implementation.md
-│   │       └── 2026-04-06-character-backend-implementation.md
-│   └── modules/                        # Level 3: 模块详细设计（可选）
-├── web/CLAUDE.md                       # 子工程上下文指南
-├── server/CLAUDE.md                    # 子工程上下文指南
-└── ai-service/CLAUDE.md                # 子工程上下文指南
+│   ├── project-engineering-design.md   # 工程化设计
+│   └── superpowers/                    # 模块设计/实现文档
+├── web/CLAUDE.md                       # 前端上下文
+├── server/CLAUDE.md                    # 后端上下文
+└── ai-service/CLAUDE.md                # AI服务上下文
 ```
-
-### 文档层次说明
-
-| 层级 | 位置 | 内容 |
-|------|------|------|
-| Level 0 | `CLAUDE.md` | 项目概述、全局规范、当前进展 |
-| Level 1 | `docs/project-engineering-design.md` | 工程化设计、技术选型 |
-| Level 2 | `docs/superpowers/specs/*.md` | 模块设计规范（接口、数据结构） |
-| Level 3 | `docs/superpowers/plans/*.md` | 模块实现计划（步骤、检查点） |
-| 子工程 | `{子工程}/CLAUDE.md` | 子工程专属上下文（技术栈、命令、进展） |
 
 ### 子工程 CLAUDE.md 内容要求
 
