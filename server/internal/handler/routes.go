@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	auth "ai-chat/internal/handler/auth"
+	character "ai-chat/internal/handler/character"
 	"ai-chat/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -42,5 +43,34 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		},
 		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 		rest.WithPrefix("/api/v1"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 获取角色列表
+				Method:  http.MethodGet,
+				Path:    "/characters",
+				Handler: character.CharacterListHandler(serverCtx),
+			},
+			{
+				// 获取角色详情
+				Method:  http.MethodGet,
+				Path:    "/characters/:id",
+				Handler: character.CharacterDetailHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/api/v1"),
+	)
+
+	// 静态文件服务 - 角色头像
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				Method:  http.MethodGet,
+				Path:    "/static/avatars/:filename",
+				Handler: http.StripPrefix("/static/avatars/", http.FileServer(http.Dir("./assets/avatars"))).ServeHTTP,
+			},
+		},
 	)
 }
