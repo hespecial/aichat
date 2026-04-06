@@ -41,7 +41,12 @@ func Error(err error) *Response {
 // Write writes the response to the HTTP response writer
 func Write(w http.ResponseWriter, resp interface{}, err error) {
 	if err != nil {
-		httpx.WriteJson(w, errors.HTTPStatus(errors.CodeInternalError), Error(err))
+		// 尝试获取自定义错误类型
+		if e, ok := err.(*errors.Error); ok {
+			httpx.WriteJson(w, errors.HTTPStatus(e.Code), Error(err))
+			return
+		}
+		httpx.WriteJson(w, http.StatusInternalServerError, Error(err))
 		return
 	}
 	httpx.WriteJson(w, http.StatusOK, Success(resp))

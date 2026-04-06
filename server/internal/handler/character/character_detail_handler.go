@@ -6,6 +6,7 @@ package character
 import (
 	"net/http"
 
+	"ai-chat/common/response"
 	"ai-chat/internal/logic/character"
 	"ai-chat/internal/svc"
 	"ai-chat/internal/types"
@@ -24,10 +25,6 @@ func CharacterDetailHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 
 		l := character.NewCharacterDetailLogic(r.Context(), svcCtx)
 		resp, err := l.CharacterDetail(&req)
-		if err != nil {
-			httpx.ErrorCtx(r.Context(), w, err)
-		} else {
-			httpx.OkJsonCtx(r.Context(), w, resp)
-		}
+		response.Write(w, resp, err)
 	}
 }
