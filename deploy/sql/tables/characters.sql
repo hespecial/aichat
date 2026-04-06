@@ -9,7 +9,5 @@ CREATE TABLE IF NOT EXISTS characters (
     voice_id BIGINT COMMENT '音色ID',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_name (name),
-    INDEX idx_voice_id (voice_id),
-    FOREIGN KEY (voice_id) REFERENCES voice(id) ON DELETE SET NULL
+    INDEX idx_voice_id (voice_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
