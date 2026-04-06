@@ -130,7 +130,7 @@ ai-chat/
 
 ```bash
 # 正确用法
-/brainstorming server/docs/modules/auth-module-design.md
+/brainstorming docs/superpowers/specs/2026-04-05-auth-backend-design.md
 
 # 错误用法（范围太大）
 /brainstorming 整个项目
@@ -256,6 +256,12 @@ make proto
 | `server/docs/server-overall-design.md` | 后端总体设计 | 待创建 |
 | `ai-service/CLAUDE.md` | AI服务子工程指南 | ✅ 已创建 |
 | `ai-service/docs/ai-service-overall-design.md` | AI服务总体设计 | 待创建 |
+
+### Superpowers 文档
+| 文档 | 说明 |
+|------|------|
+| `docs/superpowers/specs/` | 设计规范文档 |
+| `docs/superpowers/plans/` | 实现计划文档 |
 
 ### 知识库
 | 文档 | 说明 |
