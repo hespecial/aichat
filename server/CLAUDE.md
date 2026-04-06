@@ -16,7 +16,7 @@
 ```
 server/
 ├── api/                     # API 定义文件
-│   └── auth.api             # 认证 API 定义
+│   └── aichat.api           # 统一 API 定义（auth + character）
 ├── common/                  # 公共组件
 │   ├── errors/              # 统一错误码
 │   │   └── errors.go
@@ -40,7 +40,10 @@ server/
 │   │   ├── users_model.go       # 自定义方法
 │   │   ├── users_model_gen.go   # goctl 生成（不修改）
 │   │   └── vars.go              # 错误变量
-│   ├── character/           # 角色模块（待创建）
+│   ├── character/           # 角色模块
+│   │   ├── characters_model.go      # 自定义方法（含 FindAll）
+│   │   ├── characters_model_gen.go  # goctl 生成（不修改）
+│   │   └── vars.go                  # 错误变量
 │   └── voice/               # 音色模块（待创建）
 ├── assets/                  # 静态资源
 │   └── avatars/             # 角色头像
@@ -177,6 +180,7 @@ var (
 | 1004 | 401 | Token无效 |
 | 1005 | 401 | Token已过期 |
 | 1006 | 404 | 用户不存在 |
+| 2001 | 404 | 角色不存在 |
 | 1000 | 500 | 服务器内部错误 |
 
 ## 配置文件
@@ -213,7 +217,7 @@ AiService:
 go run aichat.go -f etc/aichat.yaml    # 启动服务
 
 # 代码生成
-goctl api go -api api/auth.api -dir . --style go_zero   # 从 .api 生成代码
+goctl api go -api api/aichat.api -dir . --style go_zero   # 从统一 API 文件生成代码
 
 # Model 生成（DDL 文件在 deploy/sql/tables/ 目录）
 goctl model mysql ddl -src ../deploy/sql/tables/users.sql -dir model/user --style go_zero -cache

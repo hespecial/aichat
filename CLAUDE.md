@@ -227,7 +227,7 @@ Phase 6: 整合与优化
 | 表名 | 说明 | 关联 |
 |------|------|------|
 | users | 用户表 | - |
-| characters | 角色表 | voice_id → voice.id |
+| characters | 角色表（含 greeting 招呼语字段） | voice_id → voice.id |
 | voice | 音色表 | - |
 | conversations | 会话表 | user_id → users.id |
 | messages | 消息表 | conversation_id → conversations.id |
