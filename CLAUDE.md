@@ -40,6 +40,8 @@
 ai-chat/
 ├── web/                    # 前端项目
 ├── server/                 # 后端服务 (Go + Go-Zero)
+│   └── assets/             # 静态资源
+│       └── avatars/        # 角色头像
 ├── ai-service/             # AI服务 (Python + gRPC)
 ├── deploy/                 # 部署配置
 │   ├── docker-compose.yaml
@@ -50,10 +52,12 @@ ai-chat/
 │       ├── tables/         # 按表拆分的 DDL
 │       │   ├── users.sql
 │       │   ├── characters.sql
+│       │   ├── voice.sql   # 音色表
 │       │   ├── conversations.sql
 │       │   └── messages.sql
 │       └── seeds/          # 种子数据
-│           └── characters.sql
+│           ├── characters.sql
+│           └── voice.sql
 ├── scripts/                # 开发脚本
 ├── docs/                   # 项目文档
 ├── Makefile
@@ -176,7 +180,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 1 完成，准备进入 Phase 2
+**状态：** Phase 1 完成，Phase 2 数据准备完成，准备进入 Phase 2.1
 
 **已完成：**
 - [x] 需求文档分析
@@ -203,8 +207,24 @@ Phase 6: 整合与优化
   - [x] JWT Token 持久化（localStorage）
   - [x] 路由守卫（登录态检查）
   - [x] 浏览器密码管理器兼容（autocomplete 属性）
+- [x] Phase 2 数据准备
+  - [x] 新增 voice 音色表（38条音色数据）
+  - [x] characters 表添加 voice_id 外键
+  - [x] skills 字段规范更新：`[{"name": "技能名", "id": "技能标识"}]`
+  - [x] 角色头像导入（李白、林黛玉、诸葛亮、孙悟空、小红帽）
+  - [x] 角色音色分配（古装、温婉、磁性、猴哥、动漫）
+  - [x] 诸葛亮专属技能设置：观星(weather)、八卦(news)、推演(deduction)
 
 **下一步：** Phase 2.1 - 后端角色模块
+
+**数据库表结构：**
+| 表名 | 说明 | 关联 |
+|------|------|------|
+| users | 用户表 | - |
+| characters | 角色表 | voice_id → voice.id |
+| voice | 音色表 | - |
+| conversations | 会话表 | user_id → users.id |
+| messages | 消息表 | conversation_id → conversations.id |
 
 ## 常用命令
 

@@ -36,10 +36,14 @@ server/
 │   ├── svc/                 # 服务上下文
 │   └── types/               # 类型定义
 ├── model/                   # 数据模型层（按业务模块组织）
-│   └── user/                # 用户模块
-│       ├── users_model.go       # 自定义方法
-│       ├── users_model_gen.go   # goctl 生成（不修改）
-│       └── vars.go              # 错误变量
+│   ├── user/                # 用户模块
+│   │   ├── users_model.go       # 自定义方法
+│   │   ├── users_model_gen.go   # goctl 生成（不修改）
+│   │   └── vars.go              # 错误变量
+│   ├── character/           # 角色模块（待创建）
+│   └── voice/               # 音色模块（待创建）
+├── assets/                  # 静态资源
+│   └── avatars/             # 角色头像
 ├── scripts/                 # 开发脚本
 │   └── test_api.sh          # API 测试脚本
 └── aichat.go                # 入口文件
@@ -114,9 +118,30 @@ var (
 | 模块 | 状态 | 说明 |
 |------|------|------|
 | auth | ✅ 完成 | 注册/登录/用户信息 |
-| character | ⬜ 未开始 | 角色管理 |
+| character | ⬜ 未开始 | 角色管理（数据已准备） |
+| voice | ⬜ 未开始 | 音色管理（数据已准备） |
 | conversation | ⬜ 未开始 | 会话管理 |
 | ws | ⬜ 未开始 | WebSocket 通信 |
+
+### 数据库表
+
+| 表名 | 状态 | 说明 |
+|------|------|------|
+| users | ✅ 已创建 | 用户表 |
+| characters | ✅ 已创建 | 角色表（含 voice_id 外键） |
+| voice | ✅ 已创建 | 音色表（38条数据） |
+| conversations | ⬜ 待创建 | 会话表 |
+| messages | ⬜ 待创建 | 消息表 |
+
+### 角色数据
+
+| 角色 | 音色 | 技能 |
+|------|------|------|
+| 李白 | 古装剧教学版 | 无 |
+| 林黛玉 | 温婉课件配音 | 无 |
+| 诸葛亮 | 磁性课件男声 | 观星、八卦、推演 |
+| 孙悟空 | 名著角色猴哥 | 无 |
+| 小红帽 | 动漫樱桃丸子 | 无 |
 
 ### 已实现接口
 
@@ -189,6 +214,8 @@ goctl api go -api api/auth.api -dir . --style go_zero   # 从 .api 生成代码
 
 # Model 生成（DDL 文件在 deploy/sql/tables/ 目录）
 goctl model mysql ddl -src ../deploy/sql/tables/users.sql -dir model/user --style go_zero -cache
+goctl model mysql ddl -src ../deploy/sql/tables/voice.sql -dir model/voice --style go_zero -cache
+goctl model mysql ddl -src ../deploy/sql/tables/characters.sql -dir model/character --style go_zero -cache
 
 # 构建和测试
 go mod tidy                          # 整理依赖
