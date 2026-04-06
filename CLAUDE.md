@@ -180,7 +180,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 1 完成，Phase 2 数据准备完成，准备进入 Phase 2.1
+**状态：** Phase 2.1 完成，准备进入 Phase 2.2
 
 **已完成：**
 - [x] 需求文档分析
@@ -214,8 +214,14 @@ Phase 6: 整合与优化
   - [x] 角色头像导入（李白、林黛玉、诸葛亮、孙悟空、小红帽）
   - [x] 角色音色分配（古装、温婉、磁性、猴哥、动漫）
   - [x] 诸葛亮专属技能设置：观星(weather)、八卦(news)、推演(deduction)
+- [x] Phase 2.1 - 后端角色模块
+  - [x] 角色列表接口 (GET /api/v1/characters)
+  - [x] 角色详情接口 (GET /api/v1/characters/:id)
+  - [x] 头像静态资源服务 (GET /static/avatars/:filename)
+  - [x] 新增 greeting 招呼语字段
+  - [x] 统一 API 文件 (aichat.api)
 
-**下一步：** Phase 2.1 - 后端角色模块
+**下一步：** Phase 2.2 - 前端角色模块
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |

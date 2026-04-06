@@ -118,7 +118,7 @@ var (
 | 模块 | 状态 | 说明 |
 |------|------|------|
 | auth | ✅ 完成 | 注册/登录/用户信息 |
-| character | ⬜ 未开始 | 角色管理（数据已准备） |
+| character | ✅ 完成 | 角色列表/角色详情/静态头像 |
 | voice | ⬜ 未开始 | 音色管理（数据已准备） |
 | conversation | ⬜ 未开始 | 会话管理 |
 | ws | ⬜ 未开始 | WebSocket 通信 |
@@ -150,6 +150,9 @@ var (
 | 用户注册 | POST /api/v1/auth/register | ✅ 已完成 |
 | 用户登录 | POST /api/v1/auth/login | ✅ 已完成 |
 | 用户信息 | GET /api/v1/auth/profile | ✅ 已完成 (需JWT) |
+| 角色列表 | GET /api/v1/characters | ✅ 已完成 |
+| 角色详情 | GET /api/v1/characters/:id | ✅ 已完成 |
+| 角色头像 | GET /static/avatars/:filename | ✅ 已完成 |
 
 ### API 响应格式
 
