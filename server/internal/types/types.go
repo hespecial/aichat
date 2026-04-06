@@ -3,35 +3,27 @@
 
 package types
 
-type LoginRequest struct {
-	Username string `json:"username" validate:"required"`
-	Password string `json:"password" validate:"required"`
+type CharacterBrief struct {
+	Id          int64  `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Avatar      string `json:"avatar"`
 }
 
-type LoginResponse struct {
-	Token    string   `json:"token"`
-	ExpireAt int64    `json:"expireAt"`
-	User     UserInfo `json:"user"`
+type CharacterDetailResponse struct {
+	Id          int64       `json:"id"`
+	Name        string      `json:"name"`
+	Description string      `json:"description"`
+	Avatar      string      `json:"avatar"`
+	Greeting    string      `json:"greeting"`
+	Skills      []SkillInfo `json:"skills"`
 }
 
-type ProfileResponse struct {
-	Id       int64  `json:"id"`
-	Username string `json:"username"`
-	Avatar   string `json:"avatar"`
+type CharacterListResponse struct {
+	Characters []CharacterBrief `json:"characters"`
 }
 
-type RegisterRequest struct {
-	Username string `json:"username" validate:"required,min=3,max=20"`
-	Password string `json:"password" validate:"required,min=6,max=20"`
-}
-
-type RegisterResponse struct {
-	UserId   int64  `json:"userId"`
-	Username string `json:"username"`
-}
-
-type UserInfo struct {
-	Id       int64  `json:"id"`
-	Username string `json:"username"`
-	Avatar   string `json:"avatar"`
+type SkillInfo struct {
+	Name string `json:"name"`
+	Id   string `json:"id"`
 }
