@@ -10,6 +10,10 @@ type CharacterBrief struct {
 	Avatar      string `json:"avatar"`
 }
 
+type CharacterDetailRequest struct {
+	Id int64 `path:"id"`
+}
+
 type CharacterDetailResponse struct {
 	Id          int64       `json:"id"`
 	Name        string      `json:"name"`

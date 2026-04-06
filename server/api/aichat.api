@@ -57,6 +57,10 @@ type (
 	CharacterListResponse {
 		Characters []CharacterBrief `json:"characters"`
 	}
+	// 角色详情请求
+	CharacterDetailRequest {
+		Id int64 `path:"id"`
+	}
 	// 技能信息
 	SkillInfo {
 		Name string `json:"name"`
@@ -114,6 +118,6 @@ service aichat {
 
 	@doc "获取角色详情"
 	@handler CharacterDetailHandler
-	get /characters/:id returns (CharacterDetailResponse)
+	get /characters/:id (CharacterDetailRequest) returns (CharacterDetailResponse)
 }
 
