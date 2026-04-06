@@ -6,8 +6,12 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: () => import('@/views/HomeView.vue'),
+      redirect: '/characters',
+    },
+    {
+      path: '/characters',
+      name: 'characters',
+      component: () => import('@/views/character/CharacterListView.vue'),
       meta: { requiresAuth: true },
     },
     {

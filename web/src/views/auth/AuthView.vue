@@ -98,7 +98,7 @@ async function handleLogin() {
     const redirect = (route.query.redirect as string) || '/'
     router.push(redirect)
   } catch (error: any) {
-    errorMessage.value = error.response?.data?.message || '登录失败,请检查用户名和密码'
+    errorMessage.value = error.message || '登录失败,请检查用户名和密码'
   } finally {
     loading.value = false
   }
@@ -134,7 +134,7 @@ async function handleRegister() {
       successMessage.value = ''
     }, 2000)
   } catch (error: any) {
-    errorMessage.value = error.response?.data?.message || '注册失败,请稍后重试'
+    errorMessage.value = error.message || '注册失败,请稍后重试'
   } finally {
     loading.value = false
   }
