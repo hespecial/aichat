@@ -65,6 +65,7 @@ type (
 	SkillInfo {
 		Name string `json:"name"`
 		Id   string `json:"id"`
+		Desc string `json:"desc"`
 	}
 	// 角色详情响应
 	CharacterDetailResponse {

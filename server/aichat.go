@@ -6,6 +6,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"net/http"
 
 	"ai-chat/internal/config"
 	"ai-chat/internal/handler"
@@ -28,6 +29,17 @@ func main() {
 
 	ctx := svc.NewServiceContext(c)
 	handler.RegisterHandlers(server, ctx)
+
+	// 静态文件服务 - 角色头像
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				Method:  http.MethodGet,
+				Path:    "/static/avatars/:filename",
+				Handler: http.StripPrefix("/static/avatars/", http.FileServer(http.Dir("./assets/avatars"))).ServeHTTP,
+			},
+		},
+	)
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()

@@ -43,7 +43,7 @@ for sql_file in "$TABLES_DIR"/*.sql; do
     if [ -f "$sql_file" ]; then
         table_name=$(basename "$sql_file" .sql)
         echo "    - $table_name"
-        docker exec -i ai-chat-mysql mysql -u"$DB_USER" -p"$DB_PASS" "$DB_NAME" < "$sql_file"
+        docker exec -i ai-chat-mysql mysql -u"$DB_USER" -p"$DB_PASS" --default-character-set=utf8mb4 "$DB_NAME" < "$sql_file"
     fi
 done
 
@@ -53,7 +53,7 @@ for sql_file in "$SEEDS_DIR"/*.sql; do
     if [ -f "$sql_file" ]; then
         seed_name=$(basename "$sql_file" .sql)
         echo "    - $seed_name"
-        docker exec -i ai-chat-mysql mysql -u"$DB_USER" -p"$DB_PASS" "$DB_NAME" < "$sql_file"
+        docker exec -i ai-chat-mysql mysql -u"$DB_USER" -p"$DB_PASS" --default-character-set=utf8mb4 "$DB_NAME" < "$sql_file"
     fi
 done
 

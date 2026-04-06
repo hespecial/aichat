@@ -59,7 +59,7 @@ function handleStartChat(character: CharacterDetail) {
 // 退出登录
 function handleLogout() {
   userStore.logout()
-  router.push({ name: 'auth' })
+  // 角色广场对游客开放，留在当前页
 }
 
 onMounted(() => {
@@ -90,15 +90,24 @@ onMounted(() => {
 
           <!-- 用户信息 -->
           <div class="flex items-center space-x-4">
-            <div class="text-sm text-gray-300">
-              欢迎，<span class="text-white font-medium">{{ userStore.user?.username }}</span>
-            </div>
-            <button
-              @click="handleLogout"
-              class="px-4 py-2 text-sm text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+            <template v-if="userStore.isLoggedIn">
+              <div class="text-sm text-gray-300">
+                欢迎，<span class="text-white font-medium">{{ userStore.user?.username }}</span>
+              </div>
+              <button
+                @click="handleLogout"
+                class="px-4 py-2 text-sm text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+              >
+                退出登录
+              </button>
+            </template>
+            <router-link
+              v-else
+              to="/auth"
+              class="px-4 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
             >
-              退出登录
-            </button>
+              登录
+            </router-link>
           </div>
         </div>
       </div>

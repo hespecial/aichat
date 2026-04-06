@@ -62,15 +62,4 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		},
 		rest.WithPrefix("/api/v1"),
 	)
-
-	// 静态文件服务 - 角色头像
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				Method:  http.MethodGet,
-				Path:    "/static/avatars/:filename",
-				Handler: http.StripPrefix("/static/avatars/", http.FileServer(http.Dir("./assets/avatars"))).ServeHTTP,
-			},
-		},
-	)
 }

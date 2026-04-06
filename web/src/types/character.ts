@@ -10,6 +10,7 @@ export interface CharacterBrief {
 export interface SkillInfo {
   name: string
   id: string
+  desc?: string
 }
 
 // 角色详情

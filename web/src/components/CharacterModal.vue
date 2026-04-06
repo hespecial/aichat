@@ -140,9 +140,16 @@ const avatarUrl = computed(() => {
                 <span
                   v-for="skill in character.skills"
                   :key="skill.id"
-                  class="px-3 py-1 bg-blue-500/20 border border-blue-500/30 rounded-full text-sm text-blue-300"
+                  class="group relative px-3 py-1 bg-blue-500/20 border border-blue-500/30 rounded-full text-sm text-blue-300 cursor-help"
                 >
                   {{ skill.name }}
+                  <!-- 悬浮提示 -->
+                  <span
+                    v-if="skill.desc"
+                    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 border border-slate-600 rounded text-xs text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10"
+                  >
+                    {{ skill.desc }}
+                  </span>
                 </span>
               </div>
             </div>

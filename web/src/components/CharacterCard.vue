@@ -33,16 +33,6 @@ const emit = defineEmits<{
       <h3 class="text-lg font-semibold text-white mb-1">{{ character.name }}</h3>
       <p class="text-sm text-gray-300 line-clamp-2">{{ character.description }}</p>
     </div>
-
-    <!-- 悬浮按钮 -->
-    <div class="absolute inset-x-4 bottom-4 opacity-0 group-hover:opacity-100 transition-opacity">
-      <button
-        class="w-full py-2 bg-gradient-to-r from-blue-500 to-blue-700 text-white text-sm font-medium rounded-lg
-               hover:from-blue-600 hover:to-blue-800 transition-all"
-      >
-        开始对话
-      </button>
-    </div>
   </div>
 </template>
 

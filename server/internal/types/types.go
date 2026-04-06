@@ -57,6 +57,7 @@ type RegisterResponse struct {
 type SkillInfo struct {
 	Name string `json:"name"`
 	Id   string `json:"id"`
+	Desc string `json:"desc"`
 }
 
 type UserInfo struct {

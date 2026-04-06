@@ -12,7 +12,7 @@ const router = createRouter({
       path: '/characters',
       name: 'characters',
       component: () => import('@/views/character/CharacterListView.vue'),
-      meta: { requiresAuth: true },
+      // 游客可访问角色广场
     },
     {
       path: '/auth',
@@ -39,7 +39,7 @@ router.beforeEach((to: RouteLocationNormalized, _from, next) => {
 
   // 已登录访问登录页，重定向到首页
   if (to.meta.guest && userStore.isLoggedIn) {
-    next({ name: 'home' })
+    next({ path: '/' })
     return
   }
 
