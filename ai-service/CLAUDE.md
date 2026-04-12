@@ -63,7 +63,7 @@ async def process_message(
 | 模块 | 状态 | 说明 |
 |------|------|------|
 | llm | ✅ 完成 | LLM 适配层（七牛云 doubao-seed-2.0-pro） |
-| dialogue | ⬜ 未开始 | 对话编排 |
+| dialogue | ✅ 完成 | 对话编排引擎（prompt_builder + dialogue_engine） |
 | tts | ⬜ 未开始 | TTS 适配层 |
 | stt | ⬜ 未开始 | STT 适配层 |
 | mcp | ⬜ 未开始 | MCP 技能系统 |

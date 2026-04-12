@@ -40,24 +40,10 @@
 ai-chat/
 ├── web/                    # 前端项目
 ├── server/                 # 后端服务 (Go + Go-Zero)
-│   └── assets/             # 静态资源
-│       └── avatars/        # 角色头像
 ├── ai-service/             # AI服务 (Python + gRPC)
 ├── deploy/                 # 部署配置
-│   ├── docker-compose.yaml
 │   ├── docker-compose.infra.yaml
-│   └── sql/                # SQL 文件
-│       ├── init_db.sh      # 初始化数据库脚本
-│       ├── reset_db.sh     # 重置数据库脚本
-│       ├── tables/         # 按表拆分的 DDL
-│       │   ├── users.sql
-│       │   ├── characters.sql
-│       │   ├── voice.sql   # 音色表
-│       │   ├── conversations.sql
-│       │   └── messages.sql
-│       └── seeds/          # 种子数据
-│           ├── characters.sql
-│           └── voice.sql
+│   └── sql/                # SQL 文件及初始化
 ├── scripts/                # 开发脚本
 ├── docs/                   # 项目文档
 ├── Makefile
@@ -166,7 +152,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 3.2 完成，准备进入 Phase 3.3
+**状态：** Phase 3.3 完成，准备进入 Phase 3.4
 
 **已完成：**
 - [x] 需求文档分析
@@ -226,12 +212,16 @@ Phase 6: 整合与优化
 
 - [x] Phase 3.2 - AI 服务 LLM 适配层
   - [x] LLMConfig 配置管理（pydantic-settings + .env）
-  - [x] LLMClient 核心（chat 非流式 + chat_stream 流式）
-  - [x] 固定窗口上下文截断（max_history=20）
+  - [x] LLMClient 核心（chat + chat_stream，接收 pre-built messages）
   - [x] 错误处理（LLMError + retryable 标记）
   - [x] 交互式命令行测试入口
 
-**下一步：** Phase 3.3 - AI 服务对话编排引擎
+- [x] Phase 3.3 - AI 服务对话编排引擎
+  - [x] prompt_builder（消息列表拼装纯函数）
+  - [x] dialogue_engine（流式对话编排类）
+  - [x] LLMClient 接口简化（接收 pre-built messages）
+
+**下一步：** Phase 3.4 - Server WebSocket 模块
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |
