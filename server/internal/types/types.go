@@ -70,8 +70,8 @@ type LoginResponse struct {
 
 type MessageHistoryRequest struct {
 	Id       int64 `path:"id"`
-	Limit    int   `form:"limit"`
-	BeforeId int64 `form:"beforeId"`
+	Limit    int   `form:"limit,default=20"`
+	BeforeId int64 `form:"beforeId,default=0"`
 }
 
 type MessageHistoryResponse struct {
