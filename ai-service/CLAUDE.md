@@ -62,7 +62,7 @@ async def process_message(
 
 | 模块 | 状态 | 说明 |
 |------|------|------|
-| llm | ⬜ 未开始 | LLM 适配层 |
+| llm | ✅ 完成 | LLM 适配层（七牛云 doubao-seed-2.0-pro） |
 | dialogue | ⬜ 未开始 | 对话编排 |
 | tts | ⬜ 未开始 | TTS 适配层 |
 | stt | ⬜ 未开始 | STT 适配层 |

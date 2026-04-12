@@ -166,7 +166,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 3.1 完成，准备进入 Phase 3.2
+**状态：** Phase 3.2 完成，准备进入 Phase 3.3
 
 **已完成：**
 - [x] 需求文档分析
@@ -224,7 +224,14 @@ Phase 6: 整合与优化
   - [x] getUserIdFromContext 公共工具方法
   - [x] 错误码扩展（3001 会话不存在、3002 无权访问）
 
-**下一步：** Phase 3.2 - AI 服务 LLM 对接
+- [x] Phase 3.2 - AI 服务 LLM 适配层
+  - [x] LLMConfig 配置管理（pydantic-settings + .env）
+  - [x] LLMClient 核心（chat 非流式 + chat_stream 流式）
+  - [x] 固定窗口上下文截断（max_history=20）
+  - [x] 错误处理（LLMError + retryable 标记）
+  - [x] 交互式命令行测试入口
+
+**下一步：** Phase 3.3 - AI 服务对话编排引擎
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |
