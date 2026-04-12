@@ -1,12 +1,34 @@
-"""AI Chat Service 入口 — LLM 交互式测试"""
+"""AI Chat Service — gRPC 服务器 + 交互式测试入口"""
+import argparse
 import asyncio
 
+from grpc import aio
+
+from app.core.dialogue_engine import DialogueEngine
+from app.generated import chat_service_pb2_grpc
 from app.llm import LLMClient, LLMConfig
+from app.services.chat_service import ChatServiceServicer
+
+
+async def serve_grpc(port: int = 50051):
+    """启动 gRPC 服务器。"""
+    config = LLMConfig()
+    client = LLMClient(config)
+    engine = DialogueEngine(client)
+
+    server = aio.server()
+    chat_service_pb2_grpc.add_ChatServiceServicer_to_server(
+        ChatServiceServicer(engine), server,
+    )
+    server.add_insecure_port(f"[::]:{port}")
+    await server.start()
+    print(f"gRPC server started on port {port}")
+    await server.wait_for_termination()
 
 
 async def interactive_chat():
-    """交互式命令行测试：输入消息 → 流式打印回复"""
-    config = LLMConfig()  # pydantic-settings 自动加载 .env
+    """交互式命令行测试：输入消息 → 流式打印回复。"""
+    config = LLMConfig()
     client = LLMClient(config)
 
     system_prompt = "你是一个友好的AI助手，请用中文回复。"
@@ -30,7 +52,11 @@ async def interactive_chat():
             print("再见！")
             break
 
-        messages = [{"role": "system", "content": system_prompt}] + history[-20:] + [{"role": "user", "content": user_input}]
+        messages = (
+            [{"role": "system", "content": system_prompt}]
+            + history[-20:]
+            + [{"role": "user", "content": user_input}]
+        )
 
         print("AI: ", end="", flush=True)
         full_response = ""
@@ -48,7 +74,15 @@ async def interactive_chat():
 
 
 def main():
-    asyncio.run(interactive_chat())
+    parser = argparse.ArgumentParser(description="AI Chat Service")
+    parser.add_argument("--test", action="store_true", help="运行交互式命令行测试")
+    parser.add_argument("--port", type=int, default=50051, help="gRPC 服务端口")
+    args = parser.parse_args()
+
+    if args.test:
+        asyncio.run(interactive_chat())
+    else:
+        asyncio.run(serve_grpc(args.port))
 
 
 if __name__ == "__main__":
