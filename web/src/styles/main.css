@@ -1,6 +1,33 @@
 @import "tailwindcss";
 
-/* 自定义动画 */
+/* Figma-inspired Design System */
+@theme {
+  --color-figma-black: #000000;
+  --color-figma-white: #ffffff;
+  --color-figma-glass-dark: rgba(0, 0, 0, 0.08);
+  --color-figma-glass-light: rgba(255, 255, 255, 0.16);
+  --color-figma-border: rgba(0, 0, 0, 0.1);
+  --color-figma-muted: rgba(0, 0, 0, 0.55);
+  --color-figma-error: #e53e3e;
+}
+
+/* Global font & base styles */
+body {
+  font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: #000000;
+  font-feature-settings: "kern" 1;
+  letter-spacing: -0.14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dashed focus ring - Figma signature */
+*:focus-visible {
+  outline: 2px dashed #000000;
+  outline-offset: 2px;
+}
+
+/* Custom animations */
 @keyframes fadeInUp {
   from {
     opacity: 0;
