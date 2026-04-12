@@ -1,11 +1,12 @@
-// Code scaffolded by goctl. Safe to edit.
-// goctl 1.10.1
-
 package conversation
 
 import (
 	"context"
+	"database/sql"
+	"time"
 
+	"ai-chat/common/errors"
+	"ai-chat/common/utils"
 	"ai-chat/internal/svc"
 	"ai-chat/internal/types"
 
@@ -18,7 +19,6 @@ type MessageHistoryLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
-// 获取消息历史
 func NewMessageHistoryLogic(ctx context.Context, svcCtx *svc.ServiceContext) *MessageHistoryLogic {
 	return &MessageHistoryLogic{
 		Logger: logx.WithContext(ctx),
@@ -28,7 +28,54 @@ func NewMessageHistoryLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Me
 }
 
 func (l *MessageHistoryLogic) MessageHistory(req *types.MessageHistoryRequest) (resp *types.MessageHistoryResponse, err error) {
-	// todo: add your logic here and delete this line
+	userId, err := utils.GetUserIdFromContext(l.ctx)
+	if err != nil {
+		return nil, errors.ErrTokenInvalid
+	}
 
-	return
+	// 校验会话是否存在且属于当前用户
+	conv, err := l.svcCtx.ConversationsModel.FindOne(l.ctx, req.Id)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, errors.ErrConversationNotFound
+		}
+		l.Errorf("failed to find conversation: %v", err)
+		return nil, err
+	}
+	if conv.UserId != userId {
+		return nil, errors.ErrConversationForbidden
+	}
+
+	// 参数默认值
+	limit := req.Limit
+	if limit <= 0 || limit > 50 {
+		limit = 20
+	}
+
+	// 查询消息（多查一条判断 hasMore）
+	messages, err := l.svcCtx.MessagesModel.FindByConversationIdBeforeId(l.ctx, req.Id, req.BeforeId, limit)
+	if err != nil {
+		l.Errorf("failed to find messages: %v", err)
+		return nil, err
+	}
+
+	hasMore := len(messages) > limit
+	if hasMore {
+		messages = messages[:limit]
+	}
+
+	items := make([]types.MessageItem, 0, len(messages))
+	for _, msg := range messages {
+		items = append(items, types.MessageItem{
+			Id:        msg.Id,
+			Role:      msg.Role,
+			Content:   msg.Content,
+			CreatedAt: msg.CreatedAt.Format(time.RFC3339),
+		})
+	}
+
+	return &types.MessageHistoryResponse{
+		Messages: items,
+		HasMore:  hasMore,
+	}, nil
 }
