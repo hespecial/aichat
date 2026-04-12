@@ -28,6 +28,7 @@ func main() {
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c)
+	defer ctx.AiServiceConn.Close()
 	handler.RegisterHandlers(server, ctx)
 
 	// 静态文件服务 - 角色头像

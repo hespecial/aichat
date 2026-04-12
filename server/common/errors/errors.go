@@ -20,6 +20,8 @@ const (
 	CodeCharacterNotFound Code = 2001
 	CodeConversationNotFound  Code = 3001
 	CodeConversationForbidden Code = 3002
+	CodeAIServiceUnavailable Code = 5001
+	CodeAIServiceError       Code = 5002
 )
 
 // Error represents a business error with code and message
@@ -54,6 +56,8 @@ var (
 	ErrCharacterNotFound = New(CodeCharacterNotFound, "角色不存在")
 	ErrConversationNotFound  = New(CodeConversationNotFound, "会话不存在")
 	ErrConversationForbidden = New(CodeConversationForbidden, "无权访问该会话")
+	ErrAIServiceUnavailable = New(CodeAIServiceUnavailable, "AI 服务暂时不可用")
+	ErrAIServiceError       = New(CodeAIServiceError, "AI 服务响应异常")
 )
 
 // HTTPStatus maps error code to HTTP status
@@ -71,6 +75,8 @@ func HTTPStatus(code Code) int {
 		return http.StatusNotFound
 	case CodeConversationForbidden:
 		return http.StatusForbidden
+	case CodeAIServiceUnavailable, CodeAIServiceError:
+		return http.StatusServiceUnavailable
 	default:
 		return http.StatusInternalServerError
 	}

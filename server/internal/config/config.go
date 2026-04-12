@@ -25,6 +25,7 @@ type Config struct {
 
 	// AI 服务配置
 	AiService struct {
-		Host string
+		Host    string
+		Timeout int64
 	}
 }

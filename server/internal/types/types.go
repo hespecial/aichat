@@ -27,6 +27,11 @@ type CharacterListResponse struct {
 	Characters []CharacterBrief `json:"characters"`
 }
 
+type ChatStreamRequest struct {
+	Id      int64  `path:"id"`
+	Content string `json:"content" validate:"required"`
+}
+
 type ConversationItem struct {
 	Id              int64  `json:"id"`
 	CharacterId     int64  `json:"characterId"`

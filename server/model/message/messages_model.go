@@ -18,6 +18,7 @@ type (
 		FindByConversationIdBeforeId(ctx context.Context, conversationId int64, beforeId int64, limit int) ([]*Messages, error)
 		FindLastByConversationId(ctx context.Context, conversationId int64) (*Messages, error)
 		DeleteByConversationId(ctx context.Context, conversationId int64) error
+		FindRecentByConversationId(ctx context.Context, conversationId int64, limit int) ([]*Messages, error)
 	}
 
 	customMessagesModel struct {
@@ -66,4 +67,18 @@ func (m *customMessagesModel) DeleteByConversationId(ctx context.Context, conver
 		return conn.ExecCtx(ctx, query, conversationId)
 	})
 	return err
+}
+
+func (m *customMessagesModel) FindRecentByConversationId(ctx context.Context, conversationId int64, limit int) ([]*Messages, error) {
+	query := `SELECT id, conversation_id, role, content, skill_data, created_at FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT ?`
+	var messages []*Messages
+	err := m.QueryRowsNoCacheCtx(ctx, &messages, query, conversationId, limit)
+	if err != nil {
+		return nil, err
+	}
+	// Reverse to chronological order (oldest first)
+	for i, j := 0, len(messages)-1; i < j; i, j = i+1, j-1 {
+		messages[i], messages[j] = messages[j], messages[i]
+	}
+	return messages, nil
 }

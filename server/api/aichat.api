@@ -172,6 +172,11 @@ type (
 	DeleteConversationRequest {
 		Id int64 `path:"id"`
 	}
+	// 聊天流式请求
+	ChatStreamRequest {
+		Id      int64  `path:"id"`
+		Content string `json:"content" validate:"required"`
+	}
 )
 
 // ==================== Conversation 路由定义 ====================

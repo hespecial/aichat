@@ -1,13 +1,18 @@
 package svc
 
 import (
+	"fmt"
+
 	"ai-chat/internal/config"
 	"ai-chat/model/character"
 	"ai-chat/model/conversation"
 	"ai-chat/model/message"
 	"ai-chat/model/user"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 type ServiceContext struct {
@@ -16,15 +21,26 @@ type ServiceContext struct {
 	CharactersModel    character.CharactersModel
 	ConversationsModel conversation.ConversationsModel
 	MessagesModel      message.MessagesModel
+	AiServiceConn      *grpc.ClientConn
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
 	conn := sqlx.NewMysql(c.DataSource)
+
+	aiConn, err := grpc.Dial(
+		c.AiService.Host,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		logx.Must(fmt.Errorf("failed to connect AI service: %w", err))
+	}
+
 	return &ServiceContext{
 		Config:             c,
 		UsersModel:         user.NewUsersModel(conn, c.Cache),
 		CharactersModel:    character.NewCharactersModel(conn, c.Cache),
 		ConversationsModel: conversation.NewConversationsModel(conn, c.Cache),
 		MessagesModel:      message.NewMessagesModel(conn, c.Cache),
+		AiServiceConn:      aiConn,
 	}
 }
