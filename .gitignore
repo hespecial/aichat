@@ -47,7 +47,3 @@ Thumbs.db
 coverage/
 .coverage
 htmlcov/
-
-# claude
-.superpowers/
-.claude/
