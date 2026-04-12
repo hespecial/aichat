@@ -122,3 +122,80 @@ service aichat {
 	get /characters/:id (CharacterDetailRequest) returns (CharacterDetailResponse)
 }
 
+// ==================== Conversation 模块类型定义 ====================
+type (
+	// 创建会话请求
+	CreateConversationRequest {
+		CharacterId int64 `json:"characterId" validate:"required"`
+	}
+	// 创建会话响应
+	CreateConversationResponse {
+		Id          int64  `json:"id"`
+		CharacterId int64  `json:"characterId"`
+		Title       string `json:"title"`
+		CreatedAt   string `json:"createdAt"`
+	}
+	// 会话列表项
+	ConversationItem {
+		Id              int64  `json:"id"`
+		CharacterId     int64  `json:"characterId"`
+		CharacterName   string `json:"characterName"`
+		CharacterAvatar string `json:"characterAvatar"`
+		Title           string `json:"title"`
+		LastMessage     string `json:"lastMessage"`
+		LastMessageTime string `json:"lastMessageTime"`
+		CreatedAt       string `json:"createdAt"`
+	}
+	// 会话列表响应
+	ConversationListResponse {
+		Conversations []ConversationItem `json:"conversations"`
+	}
+	// 消息历史请求
+	MessageHistoryRequest {
+		Id       int64 `path:"id"`
+		Limit    int   `form:"limit"`
+		BeforeId int64 `form:"beforeId"`
+	}
+	// 消息项
+	MessageItem {
+		Id        int64  `json:"id"`
+		Role      string `json:"role"`
+		Content   string `json:"content"`
+		CreatedAt string `json:"createdAt"`
+	}
+	// 消息历史响应
+	MessageHistoryResponse {
+		Messages []MessageItem `json:"messages"`
+		HasMore  bool          `json:"hasMore"`
+	}
+	// 删除会话请求
+	DeleteConversationRequest {
+		Id int64 `path:"id"`
+	}
+)
+
+// ==================== Conversation 路由定义 ====================
+// 需要认证的接口
+@server (
+	prefix: /api/v1
+	jwt:    Auth
+	group:  conversation
+)
+service aichat {
+	@doc "创建会话"
+	@handler CreateConversationHandler
+	post /conversations (CreateConversationRequest) returns (CreateConversationResponse)
+
+	@doc "获取会话列表"
+	@handler ConversationListHandler
+	get /conversations returns (ConversationListResponse)
+
+	@doc "获取消息历史"
+	@handler MessageHistoryHandler
+	get /conversations/:id/messages (MessageHistoryRequest) returns (MessageHistoryResponse)
+
+	@doc "删除会话"
+	@handler DeleteConversationHandler
+	delete /conversations/:id (DeleteConversationRequest)
+}
+

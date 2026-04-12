@@ -8,6 +8,7 @@ import (
 
 	auth "ai-chat/internal/handler/auth"
 	character "ai-chat/internal/handler/character"
+	conversation "ai-chat/internal/handler/conversation"
 	"ai-chat/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -60,6 +61,37 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: character.CharacterDetailHandler(serverCtx),
 			},
 		},
+		rest.WithPrefix("/api/v1"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 创建会话
+				Method:  http.MethodPost,
+				Path:    "/conversations",
+				Handler: conversation.CreateConversationHandler(serverCtx),
+			},
+			{
+				// 获取会话列表
+				Method:  http.MethodGet,
+				Path:    "/conversations",
+				Handler: conversation.ConversationListHandler(serverCtx),
+			},
+			{
+				// 删除会话
+				Method:  http.MethodDelete,
+				Path:    "/conversations/:id",
+				Handler: conversation.DeleteConversationHandler(serverCtx),
+			},
+			{
+				// 获取消息历史
+				Method:  http.MethodGet,
+				Path:    "/conversations/:id/messages",
+				Handler: conversation.MessageHistoryHandler(serverCtx),
+			},
+		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 		rest.WithPrefix("/api/v1"),
 	)
 }
