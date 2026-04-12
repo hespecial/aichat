@@ -69,7 +69,7 @@ onMounted(() => {
 <template>
   <div class="min-h-screen bg-white">
     <!-- 顶部导航栏 -->
-    <header class="bg-black">
+    <header class="bg-gradient-to-r from-black to-neutral-500">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
           <!-- Logo -->
