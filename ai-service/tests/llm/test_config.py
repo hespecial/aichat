@@ -1,15 +1,13 @@
-import os
 import pytest
 from pydantic import ValidationError
 
 from app.llm.config import LLMConfig
 
 
-def test_config_defaults(monkeypatch):
+def test_config_defaults(tmp_path):
     """未设置环境变量时，api_key 缺失应报错"""
-    monkeypatch.delenv("LLM_API_KEY", raising=False)
     with pytest.raises(ValidationError):
-        LLMConfig()
+        LLMConfig(_env_file=tmp_path / "nonexistent.env")
 
 
 def test_config_from_env(monkeypatch):
