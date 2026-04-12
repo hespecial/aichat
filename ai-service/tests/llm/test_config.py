@@ -19,7 +19,6 @@ def test_config_from_env(monkeypatch):
     assert config.model == "doubao-seed-2.0-pro"
     assert config.max_tokens == 2048
     assert config.temperature == 0.7
-    assert config.max_history == 20
 
 
 def test_config_override(monkeypatch):
@@ -28,9 +27,7 @@ def test_config_override(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "custom-model")
     monkeypatch.setenv("LLM_MAX_TOKENS", "4096")
     monkeypatch.setenv("LLM_TEMPERATURE", "0.5")
-    monkeypatch.setenv("LLM_MAX_HISTORY", "10")
     config = LLMConfig()
     assert config.model == "custom-model"
     assert config.max_tokens == 4096
     assert config.temperature == 0.5
-    assert config.max_history == 10

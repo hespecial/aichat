@@ -30,10 +30,12 @@ async def interactive_chat():
             print("再见！")
             break
 
+        messages = [{"role": "system", "content": system_prompt}] + history[-20:] + [{"role": "user", "content": user_input}]
+
         print("AI: ", end="", flush=True)
         full_response = ""
         try:
-            async for chunk in client.chat_stream(system_prompt, history, user_input):
+            async for chunk in client.chat_stream(messages):
                 print(chunk, end="", flush=True)
                 full_response += chunk
             print()

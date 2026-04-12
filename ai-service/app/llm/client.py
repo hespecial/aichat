@@ -21,29 +21,12 @@ class LLMClient:
             api_key=config.api_key,
         )
 
-    def _build_messages(
-        self,
-        system_prompt: str,
-        history: list[dict],
-        user_message: str,
-    ) -> list[dict]:
-        truncated = history[-self._config.max_history :]
-        messages = [{"role": "system", "content": system_prompt}]
-        messages.extend(truncated)
-        messages.append({"role": "user", "content": user_message})
-        return messages
-
-    async def chat(
-        self,
-        system_prompt: str,
-        messages: list[dict],
-        user_message: str,
-    ) -> str:
-        formatted = self._build_messages(system_prompt, messages, user_message)
+    async def chat(self, messages: list[dict]) -> str:
+        """非流式调用，返回完整回复文本。"""
         try:
             response = await self._client.chat.completions.create(
                 model=self._config.model,
-                messages=formatted,
+                messages=messages,
                 stream=False,
                 max_tokens=self._config.max_tokens,
                 temperature=self._config.temperature,
@@ -52,17 +35,12 @@ class LLMClient:
         except Exception as e:
             raise self._handle_error(e) from e
 
-    async def chat_stream(
-        self,
-        system_prompt: str,
-        messages: list[dict],
-        user_message: str,
-    ) -> AsyncIterator[str]:
-        formatted = self._build_messages(system_prompt, messages, user_message)
+    async def chat_stream(self, messages: list[dict]) -> AsyncIterator[str]:
+        """流式调用，逐 chunk yield 文本片段。"""
         try:
             stream = await self._client.chat.completions.create(
                 model=self._config.model,
-                messages=formatted,
+                messages=messages,
                 stream=True,
                 max_tokens=self._config.max_tokens,
                 temperature=self._config.temperature,
