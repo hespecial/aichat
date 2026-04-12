@@ -1,0 +1,26 @@
+syntax = "proto3";
+package aiservice;
+
+option go_package = "ai-chat/rpc";
+
+service ChatService {
+  rpc ChatStream(ChatRequest) returns (stream ChatResponse);
+}
+
+message ChatRequest {
+  string system_prompt = 1;
+  repeated Message history = 2;
+  string user_message = 3;
+}
+
+message Message {
+  string role = 1;
+  string content = 2;
+}
+
+message ChatResponse {
+  oneof payload {
+    string chunk = 1;
+    string error = 2;
+  }
+}
