@@ -1,11 +1,9 @@
-from collections.abc import AsyncIterator
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 from app.core.dialogue_engine import DialogueEngine
 from app.llm.client import LLMClient, LLMError
-from app.llm.config import LLMConfig
 
 
 @pytest.fixture
