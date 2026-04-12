@@ -135,7 +135,7 @@ Phase 3: 核心对话流程
 ├── 3.1 server/conversation
 ├── 3.2 ai-service/llm
 ├── 3.3 ai-service/dialogue
-├── 3.4 server/ws
+├── 3.4 server/sse + ai-service/grpc
 └── 3.5 web/chat
 
 Phase 4: 语音交互
@@ -152,7 +152,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 3.3 完成，准备进入 Phase 3.4
+**状态：** Phase 3.4 完成，准备进入 Phase 3.5
 
 **已完成：**
 - [x] 需求文档分析
@@ -221,7 +221,17 @@ Phase 6: 整合与优化
   - [x] dialogue_engine（流式对话编排类）
   - [x] LLMClient 接口简化（接收 pre-built messages）
 
-**下一步：** Phase 3.4 - Server WebSocket 模块
+- [x] Phase 3.4 - SSE 流式对话完整链路
+  - [x] gRPC proto 定义（ChatStream 服务端流式 RPC）
+  - [x] Python gRPC 服务端（ChatServiceServicer 包装 DialogueEngine）
+  - [x] Go gRPC client（ServiceContext 持有 gRPC 连接）
+  - [x] Go SSE handler（POST /api/v1/conversations/:id/chat，流式返回）
+  - [x] 消息持久化（用户消息 + AI 回复自动存入 messages 表）
+  - [x] 错误处理（AI 服务不可用/响应异常错误码 5001/5002）
+  - [x] REST 超时配置（120s，适配流式响应）
+  - [x] 端到端验证通过
+
+**下一步：** Phase 3.5 - 前端聊天 UI
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |
