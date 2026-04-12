@@ -17,18 +17,29 @@
 ```
 ai-service/
 ├── app/
-│   ├── services/        # gRPC 服务实现
-│   ├── core/            # 核心引擎
+│   ├── services/            # gRPC 服务实现
+│   │   └── chat_service.py  # ChatServiceServicer（包装 DialogueEngine）
+│   ├── generated/           # protoc 生成的 Python gRPC 代码
+│   │   ├── chat_service_pb2.py
+│   │   └── chat_service_pb2_grpc.py
+│   ├── core/                # 核心引擎
 │   │   ├── dialogue_engine.py
 │   │   └── prompt_builder.py
-│   ├── mcp/             # MCP 技能系统
-│   ├── tts/             # TTS 适配层
-│   ├── stt/             # STT 适配层
-│   ├── llm/             # LLM 适配层
-│   └── utils/           # 工具函数
-├── proto/               # Proto 定义
-├── config/              # 配置管理
-└── pyproject.toml       # 依赖声明
+│   ├── mcp/                 # MCP 技能系统
+│   ├── tts/                 # TTS 适配层
+│   ├── stt/                 # STT 适配层
+│   ├── llm/                 # LLM 适配层
+│   │   ├── client.py        # LLMClient（chat + chat_stream）
+│   │   └── config.py        # LLMConfig（pydantic-settings）
+│   ├── main.py              # 入口（gRPC 服务器 / --test 交互式测试）
+│   └── utils/               # 工具函数
+├── proto/                   # Proto 定义
+│   └── chat_service.proto   # ChatStream RPC 定义
+├── tests/                   # 测试
+│   ├── core/                # dialogue_engine + prompt_builder 测试
+│   └── services/            # chat_service 测试
+├── .env                     # LLM API 配置（七牛云）
+└── pyproject.toml           # 依赖声明
 ```
 
 ## 编码规范
@@ -64,6 +75,7 @@ async def process_message(
 |------|------|------|
 | llm | ✅ 完成 | LLM 适配层（七牛云 doubao-seed-2.0-pro） |
 | dialogue | ✅ 完成 | 对话编排引擎（prompt_builder + dialogue_engine） |
+| gRPC 服务 | ✅ 完成 | ChatServiceServicer（端口 50051，默认启动） |
 | tts | ⬜ 未开始 | TTS 适配层 |
 | stt | ⬜ 未开始 | STT 适配层 |
 | mcp | ⬜ 未开始 | MCP 技能系统 |
@@ -82,7 +94,10 @@ uv run <command>     # 运行命令
 ## 常用命令
 
 ```bash
-uv run python -m app.main  # 启动服务
-uv run pytest              # 运行测试
-uv run ruff check app/     # 代码检查
+uv run python -m app.main                # 启动 gRPC 服务（默认端口 50051）
+uv run python -m app.main --port 50052   # 指定端口
+uv run python -m app.main --test         # 交互式命令行测试
+uv run pytest                            # 运行全部测试
+uv run pytest tests/services/ -v         # 仅运行 gRPC 服务测试
+uv run ruff check app/                   # 代码检查
 ```

@@ -16,24 +16,35 @@
 ```
 server/
 ├── api/                     # API 定义文件
-│   └── aichat.api           # 统一 API 定义（auth + character）
+│   └── aichat.api           # 统一 API 定义（auth + character + chat）
 ├── common/                  # 公共组件
-│   ├── errors/              # 统一错误码
+│   ├── errors/              # 统一错误码（含 AI 服务错误码 5001/5002）
 │   │   └── errors.go
 │   ├── response/            # 统一响应格式
 │   │   └── response.go
 │   ├── utils/               # 工具函数
-│   │   ├── password.go      # bcrypt 密码工具
-│   │   └── jwt.go           # JWT Token 生成
+│   │   ├── context.go       # GetUserIdFromContext（从 JWT 获取 userId）
+│   │   ├── jwt.go           # JWT Token 生成
+│   │   └── password.go      # bcrypt 密码工具
 │   └── validator/           # 参数校验器
 │       └── validator.go
 ├── etc/                     # 配置文件
 │   └── aichat.yaml
 ├── internal/
-│   ├── config/              # 配置结构
+│   ├── config/              # 配置结构（含 AiService.Timeout）
 │   ├── handler/             # 请求处理器
+│   │   ├── auth/            # 认证相关
+│   │   ├── character/       # 角色相关
+│   │   ├── conversation/    # 会话相关
+│   │   └── chat/            # SSE 流式聊天
+│   │       └── chat_stream_handler.go
 │   ├── logic/               # 业务逻辑
-│   ├── svc/                 # 服务上下文
+│   │   ├── auth/
+│   │   ├── character/
+│   │   ├── conversation/
+│   │   └── chat/
+│   │       └── chat_stream_logic.go  # SSE + gRPC 流式编排
+│   ├── svc/                 # 服务上下文（含 gRPC 连接 AiServiceConn）
 │   └── types/               # 类型定义
 ├── model/                   # 数据模型层（按业务模块组织）
 │   ├── user/                # 用户模块
@@ -44,7 +55,18 @@ server/
 │   │   ├── characters_model.go      # 自定义方法（含 FindAll）
 │   │   ├── characters_model_gen.go  # goctl 生成（不修改）
 │   │   └── vars.go                  # 错误变量
+│   ├── conversation/        # 会话模块
+│   │   ├── conversations_model.go   # 自定义方法（含 FindAll）
+│   │   ├── conversations_model_gen.go
+│   │   └── vars.go
+│   ├── message/             # 消息模块
+│   │   ├── messages_model.go        # 自定义方法（含 FindRecentByConversationId）
+│   │   ├── messages_model_gen.go
+│   │   └── vars.go
 │   └── voice/               # 音色模块（待创建）
+├── rpc/                     # gRPC 生成代码
+│   ├── chat_service.pb.go
+│   └── chat_service_grpc.pb.go
 ├── assets/                  # 静态资源
 │   └── avatars/             # 角色头像
 ├── scripts/                 # 开发脚本
@@ -124,7 +146,7 @@ var (
 | character | ✅ 完成 | 角色列表/角色详情/静态头像 |
 | voice | ⬜ 未开始 | 音色管理（数据已准备） |
 | conversation | ✅ 完成 | 会话创建/列表/消息历史/删除 |
-| ws | ⬜ 未开始 | WebSocket 通信 |
+| chat (SSE) | ✅ 完成 | SSE 流式聊天 + gRPC 调用 AI 服务 |
 
 ### 数据库表
 
@@ -160,6 +182,7 @@ var (
 | 会话列表 | GET /api/v1/conversations | ✅ 已完成 (需JWT) |
 | 消息历史 | GET /api/v1/conversations/:id/messages | ✅ 已完成 (需JWT) |
 | 删除会话 | DELETE /api/v1/conversations/:id | ✅ 已完成 (需JWT) |
+| SSE 流式聊天 | POST /api/v1/conversations/:id/chat | ✅ 已完成 (需JWT, SSE流式响应) |
 
 ### API 响应格式
 
@@ -188,6 +211,8 @@ var (
 | 3001 | 404 | 会话不存在 |
 | 3002 | 403 | 无权访问该会话 |
 | 1000 | 500 | 服务器内部错误 |
+| 5001 | 503 | AI 服务暂时不可用 |
+| 5002 | 503 | AI 服务响应异常 |
 
 ## 配置文件
 
@@ -197,6 +222,7 @@ var (
 Name: ai-chat
 Host: 0.0.0.0
 Port: 8000
+Timeout: 120000  # REST 超时（毫秒），SSE 流式需要较长超时
 
 # 数据库配置
 DataSource: root:123456@tcp(localhost:3306)/ai_chat?charset=utf8mb4&parseTime=true&loc=Local
@@ -211,9 +237,10 @@ Auth:
   AccessSecret: your-jwt-secret-key-change-in-production
   AccessExpire: 604800  # 7天
 
-# AI 服务配置
+# AI 服务配置（gRPC）
 AiService:
   Host: localhost:50051
+  Timeout: 60  # gRPC 调用超时（秒）
 ```
 
 ## 常用命令
