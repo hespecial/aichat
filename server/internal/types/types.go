@@ -27,6 +27,36 @@ type CharacterListResponse struct {
 	Characters []CharacterBrief `json:"characters"`
 }
 
+type ConversationItem struct {
+	Id              int64  `json:"id"`
+	CharacterId     int64  `json:"characterId"`
+	CharacterName   string `json:"characterName"`
+	CharacterAvatar string `json:"characterAvatar"`
+	Title           string `json:"title"`
+	LastMessage     string `json:"lastMessage"`
+	LastMessageTime string `json:"lastMessageTime"`
+	CreatedAt       string `json:"createdAt"`
+}
+
+type ConversationListResponse struct {
+	Conversations []ConversationItem `json:"conversations"`
+}
+
+type CreateConversationRequest struct {
+	CharacterId int64 `json:"characterId" validate:"required"`
+}
+
+type CreateConversationResponse struct {
+	Id          int64  `json:"id"`
+	CharacterId int64  `json:"characterId"`
+	Title       string `json:"title"`
+	CreatedAt   string `json:"createdAt"`
+}
+
+type DeleteConversationRequest struct {
+	Id int64 `path:"id"`
+}
+
 type LoginRequest struct {
 	Username string `json:"username" validate:"required"`
 	Password string `json:"password" validate:"required"`
@@ -36,6 +66,24 @@ type LoginResponse struct {
 	Token    string   `json:"token"`
 	ExpireAt int64    `json:"expireAt"`
 	User     UserInfo `json:"user"`
+}
+
+type MessageHistoryRequest struct {
+	Id       int64 `path:"id"`
+	Limit    int   `form:"limit,default=20"`
+	BeforeId int64 `form:"beforeId,default=0"`
+}
+
+type MessageHistoryResponse struct {
+	Messages []MessageItem `json:"messages"`
+	HasMore  bool          `json:"hasMore"`
+}
+
+type MessageItem struct {
+	Id        int64  `json:"id"`
+	Role      string `json:"role"`
+	Content   string `json:"content"`
+	CreatedAt string `json:"createdAt"`
 }
 
 type ProfileResponse struct {

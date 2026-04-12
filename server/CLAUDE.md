@@ -123,7 +123,7 @@ var (
 | auth | ✅ 完成 | 注册/登录/用户信息 |
 | character | ✅ 完成 | 角色列表/角色详情/静态头像 |
 | voice | ⬜ 未开始 | 音色管理（数据已准备） |
-| conversation | ⬜ 未开始 | 会话管理 |
+| conversation | ✅ 完成 | 会话创建/列表/消息历史/删除 |
 | ws | ⬜ 未开始 | WebSocket 通信 |
 
 ### 数据库表
@@ -133,8 +133,8 @@ var (
 | users | ✅ 已创建 | 用户表 |
 | characters | ✅ 已创建 | 角色表（含 voice_id 外键） |
 | voice | ✅ 已创建 | 音色表（38条数据） |
-| conversations | ⬜ 待创建 | 会话表 |
-| messages | ⬜ 待创建 | 消息表 |
+| conversations | ✅ 已创建 | 会话表 |
+| messages | ✅ 已创建 | 消息表 |
 
 ### 角色数据
 
@@ -156,6 +156,10 @@ var (
 | 角色列表 | GET /api/v1/characters | ✅ 已完成 |
 | 角色详情 | GET /api/v1/characters/:id | ✅ 已完成 |
 | 角色头像 | GET /static/avatars/:filename | ✅ 已完成 |
+| 创建会话 | POST /api/v1/conversations | ✅ 已完成 (需JWT) |
+| 会话列表 | GET /api/v1/conversations | ✅ 已完成 (需JWT) |
+| 消息历史 | GET /api/v1/conversations/:id/messages | ✅ 已完成 (需JWT) |
+| 删除会话 | DELETE /api/v1/conversations/:id | ✅ 已完成 (需JWT) |
 
 ### API 响应格式
 
@@ -181,6 +185,8 @@ var (
 | 1005 | 401 | Token已过期 |
 | 1006 | 404 | 用户不存在 |
 | 2001 | 404 | 角色不存在 |
+| 3001 | 404 | 会话不存在 |
+| 3002 | 403 | 无权访问该会话 |
 | 1000 | 500 | 服务器内部错误 |
 
 ## 配置文件
@@ -223,6 +229,8 @@ goctl api go -api api/aichat.api -dir . --style go_zero   # 从统一 API 文件
 goctl model mysql ddl -src ../deploy/sql/tables/users.sql -dir model/user --style go_zero -cache
 goctl model mysql ddl -src ../deploy/sql/tables/voice.sql -dir model/voice --style go_zero -cache
 goctl model mysql ddl -src ../deploy/sql/tables/characters.sql -dir model/character --style go_zero -cache
+goctl model mysql ddl -src ../deploy/sql/tables/conversations.sql -dir model/conversation --style go_zero -cache
+goctl model mysql ddl -src ../deploy/sql/tables/messages.sql -dir model/message --style go_zero -cache
 
 # 构建和测试
 go mod tidy                          # 整理依赖

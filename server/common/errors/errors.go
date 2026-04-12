@@ -18,6 +18,8 @@ const (
 	CodeUserNotFound      Code = 1006
 	CodeInternalError     Code = 1000
 	CodeCharacterNotFound Code = 2001
+	CodeConversationNotFound  Code = 3001
+	CodeConversationForbidden Code = 3002
 )
 
 // Error represents a business error with code and message
@@ -50,6 +52,8 @@ var (
 	ErrUserNotFound      = New(CodeUserNotFound, "用户不存在")
 	ErrInternalError     = New(CodeInternalError, "服务器内部错误")
 	ErrCharacterNotFound = New(CodeCharacterNotFound, "角色不存在")
+	ErrConversationNotFound  = New(CodeConversationNotFound, "会话不存在")
+	ErrConversationForbidden = New(CodeConversationForbidden, "无权访问该会话")
 )
 
 // HTTPStatus maps error code to HTTP status
@@ -63,6 +67,10 @@ func HTTPStatus(code Code) int {
 		return http.StatusUnauthorized
 	case CodeUserNotFound, CodeCharacterNotFound:
 		return http.StatusNotFound
+	case CodeConversationNotFound:
+		return http.StatusNotFound
+	case CodeConversationForbidden:
+		return http.StatusForbidden
 	default:
 		return http.StatusInternalServerError
 	}

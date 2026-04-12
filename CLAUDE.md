@@ -166,7 +166,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 2.2 完成，准备进入 Phase 3.1
+**状态：** Phase 3.1 完成，准备进入 Phase 3.2
 
 **已完成：**
 - [x] 需求文档分析
@@ -215,7 +215,16 @@ Phase 6: 整合与优化
   - [x] 路由配置（首页重定向到角色列表）
   - [x] 静态资源代理配置
 
-**下一步：** Phase 3.1 - 后端会话模块
+- [x] Phase 3.1 - 后端会话模块
+  - [x] 创建会话接口 (POST /api/v1/conversations)
+  - [x] 会话列表接口 (GET /api/v1/conversations)
+  - [x] 消息历史接口 (GET /api/v1/conversations/:id/messages) — 游标分页
+  - [x] 删除会话接口 (DELETE /api/v1/conversations/:id) — 级联删除消息
+  - [x] 会话/消息 Model 层（含自定义查询方法）
+  - [x] getUserIdFromContext 公共工具方法
+  - [x] 错误码扩展（3001 会话不存在、3002 无权访问）
+
+**下一步：** Phase 3.2 - AI 服务 LLM 对接
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |
