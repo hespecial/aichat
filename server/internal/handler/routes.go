@@ -8,6 +8,7 @@ import (
 
 	auth "ai-chat/internal/handler/auth"
 	character "ai-chat/internal/handler/character"
+	chat "ai-chat/internal/handler/chat"
 	conversation "ai-chat/internal/handler/conversation"
 	"ai-chat/internal/svc"
 
@@ -61,6 +62,19 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: character.CharacterDetailHandler(serverCtx),
 			},
 		},
+		rest.WithPrefix("/api/v1"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// SSE 流式聊天
+				Method:  http.MethodPost,
+				Path:    "/conversations/:id/chat",
+				Handler: chat.ChatStreamHandler(serverCtx),
+			},
+		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 		rest.WithPrefix("/api/v1"),
 	)
 

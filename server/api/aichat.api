@@ -204,3 +204,16 @@ service aichat {
 	delete /conversations/:id (DeleteConversationRequest)
 }
 
+// ==================== Chat SSE 路由定义 ====================
+// 需要认证的接口
+@server (
+	prefix: /api/v1
+	jwt:    Auth
+	group:  chat
+)
+service aichat {
+	@doc "SSE 流式聊天"
+	@handler ChatStreamHandler
+	post /conversations/:id/chat (ChatStreamRequest)
+}
+
