@@ -27,7 +27,7 @@ type ServiceContext struct {
 func NewServiceContext(c config.Config) *ServiceContext {
 	conn := sqlx.NewMysql(c.DataSource)
 
-	aiConn, err := grpc.Dial(
+	aiConn, err := grpc.NewClient(
 		c.AiService.Host,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
