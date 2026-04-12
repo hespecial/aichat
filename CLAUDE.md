@@ -187,7 +187,7 @@ Phase 6: 整合与优化
   - [x] JWT Token 生成
   - [x] bcrypt 密码加密
 - [x] Phase 1.2 - 前端登录注册页
-  - [x] 登录/注册表单 UI（科技蓝渐变 + 玻璃态设计）
+  - [x] 登录/注册表单 UI（Figma 风格黑白主题 + 左右分栏布局）
   - [x] 表单验证（用户名、密码规则）
   - [x] API 对接（注册、登录、获取用户信息）
   - [x] JWT Token 持久化（localStorage）
@@ -208,7 +208,7 @@ Phase 6: 整合与优化
   - [x] 统一 API 文件 (aichat.api)
 
 - [x] Phase 2.2 - 前端角色模块
-  - [x] 角色列表页 UI（科技蓝渐变 + 玻璃态卡片设计）
+  - [x] 角色列表页 UI（Figma 风格黑白主题 + 渐变导航栏）
   - [x] 角色卡片组件（头像 + 悬浮效果 + 开始对话按钮）
   - [x] 角色详情弹窗（招呼语 + 技能标签 + 开始对话按钮）
   - [x] 角色 API 对接（getCharacterList, getCharacterDetail）
@@ -279,6 +279,7 @@ make proto
 3. **Git工作流：** 简化版，main + feature分支
 4. **工程化程度：** 轻量务实，满足毕业设计即可
 5. **开发方式：** 渐进式，单模块完整流程后再进入下一个
+6. **UI设计系统：** Figma 风格黑白主题，定义在 `web/DESIGN.md`，后续 UI 开发必须遵循该设计规范
 
 ## 文档索引
 
@@ -287,6 +288,7 @@ make proto
 |------|------|
 | `CLAUDE.md` | 项目总指南（本文件）|
 | `docs/project-engineering-design.md` | 顶层工程化设计规范 |
+| `web/DESIGN.md` | UI 设计系统（Figma 风格，前端 UI 必须遵循） |
 | `/Users/luxiao/Downloads/AI Chat.docx` | 原始需求文档 |
 
 ### 子工程文档
