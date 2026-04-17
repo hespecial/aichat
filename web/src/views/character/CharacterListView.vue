@@ -51,9 +51,8 @@ function handleModalClose() {
 
 // 开始对话
 function handleStartChat(character: CharacterDetail) {
-  // TODO: 跳转到聊天页面
-  console.log('开始对话:', character)
   handleModalClose()
+  router.push({ name: 'chat', params: { characterId: character.id } })
 }
 
 // 退出登录
