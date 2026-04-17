@@ -3,6 +3,9 @@ import type { SSECallbacks } from '@/types/chat'
 
 const TOKEN_KEY = 'ai_chat_token'
 
+// SSE 流式请求直连后端，绕过 Vite 代理缓冲
+const SSE_BASE = import.meta.env.VITE_API_BASE_URL || ''
+
 /**
  * 发送聊天消息并通过 SSE 流式接收 AI 回复
  * 使用 fetch + ReadableStream 解析 SSE 事件
@@ -15,7 +18,7 @@ export function sendChatStream(
 ): Promise<void> {
   const token = localStorage.getItem(TOKEN_KEY)
 
-  return fetch(`/api/v1/conversations/${conversationId}/chat`, {
+  return fetch(`${SSE_BASE}/api/v1/conversations/${conversationId}/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

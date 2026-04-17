@@ -21,10 +21,16 @@ class ChatServiceServicer(chat_service_pb2_grpc.ChatServiceServicer):
                 history=history,
                 user_message=request.user_message,
             ):
-                yield chat_service_pb2.ChatResponse(chunk=chunk)
+                await context.write(
+                    chat_service_pb2.ChatResponse(chunk=chunk)
+                )
         except LLMError as e:
             logger.warning("LLM error in ChatStream: %s", e)
-            yield chat_service_pb2.ChatResponse(error=str(e))
+            await context.write(
+                chat_service_pb2.ChatResponse(error=str(e))
+            )
         except Exception as e:
             logger.exception("Unexpected error in ChatStream")
-            yield chat_service_pb2.ChatResponse(error=f"内部错误: {e}")
+            await context.write(
+                chat_service_pb2.ChatResponse(error=f"内部错误: {e}")
+            )

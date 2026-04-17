@@ -2,10 +2,58 @@
 import { ref } from 'vue'
 import { sendChatStream } from '@/api/chat'
 
+const TYPEWRITER_SPEED = 30 // ms per character
+
 export function useSSEStream() {
   const isStreaming = ref(false)
   const streamingContent = ref('')
   let abortController: AbortController | null = null
+
+  // Typewriter state
+  let pendingBuffer = ''
+  let displayIndex = 0
+  let typewriterTimer: ReturnType<typeof setInterval> | null = null
+  let pendingOnDone: ((messageId: number) => void) | null = null
+  let pendingMessageId: number | null = null
+
+  function advanceTypewriter() {
+    if (displayIndex < pendingBuffer.length) {
+      displayIndex++
+      streamingContent.value = pendingBuffer.slice(0, displayIndex)
+    } else if (pendingOnDone && pendingMessageId !== null) {
+      // All text revealed and SSE finished
+      stopTypewriter()
+      isStreaming.value = false
+      streamingContent.value = ''
+      const done = pendingOnDone
+      const id = pendingMessageId
+      pendingOnDone = null
+      pendingMessageId = null
+      done(id)
+    }
+  }
+
+  function startTypewriter() {
+    if (typewriterTimer) return
+    typewriterTimer = setInterval(advanceTypewriter, TYPEWRITER_SPEED)
+  }
+
+  function stopTypewriter() {
+    if (typewriterTimer) {
+      clearInterval(typewriterTimer)
+      typewriterTimer = null
+    }
+  }
+
+  function resetState() {
+    stopTypewriter()
+    pendingBuffer = ''
+    displayIndex = 0
+    pendingOnDone = null
+    pendingMessageId = null
+    isStreaming.value = false
+    streamingContent.value = ''
+  }
 
   async function startStream(
     conversationId: number,
@@ -17,6 +65,12 @@ export function useSSEStream() {
     abortController = new AbortController()
     isStreaming.value = true
     streamingContent.value = ''
+    pendingBuffer = ''
+    displayIndex = 0
+    pendingOnDone = onDone
+    pendingMessageId = null
+
+    startTypewriter()
 
     try {
       await sendChatStream(
@@ -24,27 +78,23 @@ export function useSSEStream() {
         content,
         {
           onChunk: (chunk: string) => {
-            streamingContent.value += chunk
+            pendingBuffer += chunk
             onChunk(chunk)
           },
           onDone: (messageId: number) => {
-            isStreaming.value = false
-            streamingContent.value = ''
-            onDone(messageId)
+            // SSE finished — mark it, let typewriter finish before firing onDone
+            pendingMessageId = messageId
           },
           onError: (code: number, message: string) => {
-            isStreaming.value = false
-            streamingContent.value = ''
+            resetState()
             onError(code, message)
           },
         },
         abortController.signal
       )
     } catch (err: any) {
-      // AbortError 是用户主动取消，不触发错误回调
       if (err.name !== 'AbortError') {
-        isStreaming.value = false
-        streamingContent.value = ''
+        resetState()
         onError(err.code || 1000, err.message || '网络错误')
       }
     } finally {
@@ -57,8 +107,7 @@ export function useSSEStream() {
       abortController.abort()
       abortController = null
     }
-    isStreaming.value = false
-    streamingContent.value = ''
+    resetState()
   }
 
   return {

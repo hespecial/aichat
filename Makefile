@@ -69,10 +69,13 @@ deps: install-uv
 	cd ai-service && uv sync
 	@echo "✅ 所有依赖安装完成"
 
-# 一键启动前后端开发服务
+# 一键启动全部开发服务
 dev:
-	@echo "🚀 启动前后端开发服务..."
+	@echo "🚀 启动全部开发服务..."
 	@make infra 2>/dev/null || true
+	@echo "启动 AI 服务 (gRPC :50051)..."
+	@cd ai-service && uv run python -m app.main &
+	@sleep 1
 	@echo "启动后端服务 (http://localhost:8000)..."
 	@cd server && go run aichat.go -f etc/aichat.yaml &
 	@sleep 2
@@ -84,8 +87,10 @@ dev-stop:
 	@echo "🛑 停止所有开发服务..."
 	@lsof -ti:8000 | xargs kill -9 2>/dev/null || true
 	@lsof -ti:5173 | xargs kill -9 2>/dev/null || true
+	@lsof -ti:50051 | xargs kill -9 2>/dev/null || true
 	@pkill -f "aichat" 2>/dev/null || true
 	@pkill -f "vite" 2>/dev/null || true
+	@pkill -f "app.main" 2>/dev/null || true
 	@echo "✅ 所有服务已停止"
 
 # 单独启动
