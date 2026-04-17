@@ -159,12 +159,13 @@ function goBack() {
   router.push('/characters')
 }
 
-// Greeting logic
+// Greeting logic: 只在初始加载时设置，不清除
 const greetingMessage = ref<Message | null>(null)
 watch(
-  () => [chatStore.messages.length, character.value] as const,
+  () => [character.value, chatStore.loading] as const,
   () => {
     if (
+      !greetingMessage.value &&
       chatStore.messages.length === 0 &&
       character.value?.greeting &&
       !chatStore.isStreaming &&
@@ -176,8 +177,6 @@ watch(
         id: -1,
         createdAt: '',
       }
-    } else {
-      greetingMessage.value = null
     }
   },
   { immediate: true }
