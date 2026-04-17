@@ -141,9 +141,12 @@ function confirmDelete() {
 
 async function handleDelete() {
   deleteConfirmVisible.value = false
+  const charId = chatStore.characterId
   const success = await chatStore.removeConversation()
-  if (success) {
-    router.replace('/characters')
+  if (success && charId) {
+    greetingMessage.value = null
+    await chatStore.createNewConversation(charId)
+    scrollToBottom()
   } else {
     showToast('删除失败')
   }
@@ -166,7 +169,6 @@ watch(
   () => {
     if (
       !greetingMessage.value &&
-      chatStore.messages.length === 0 &&
       character.value?.greeting &&
       !chatStore.isStreaming &&
       !chatStore.loading
@@ -197,12 +199,8 @@ watch(
           </svg>
         </button>
         <div v-if="character" class="flex items-center gap-2">
-          <img
-            :src="character.avatar"
-            :alt="character.name"
-            class="w-8 h-8 rounded-full object-cover ring-1 ring-black/5"
-          />
           <span class="text-sm font-medium text-black">{{ character.name }}</span>
+          <span class="text-xs text-black/40">{{ character.description }}</span>
         </div>
       </div>
 

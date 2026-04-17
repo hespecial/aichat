@@ -78,6 +78,8 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 	if character.SystemPrompt.Valid {
 		systemPrompt = character.SystemPrompt.String
 	}
+	// 追加 TTS 友好约束：禁止动作神态等非语言描写
+	systemPrompt += "\n\n重要约束：你的回复将被语音播报，因此只能包含角色说出的纯对话内容。禁止使用括号、星号或任何格式包裹的动作描写、神态描写、心理描写或环境描写（如*微笑*、（叹气）、[低声]等）。只输出角色说的话。"
 
 	// 4. 查最近消息作为 history
 	recentMsgs, err := l.svcCtx.MessagesModel.FindRecentByConversationId(l.ctx, req.Id, 20)
