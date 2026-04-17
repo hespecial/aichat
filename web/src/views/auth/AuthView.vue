@@ -31,11 +31,6 @@ const errorMessage = ref('')
 const successMessage = ref('')
 
 // 表单验证
-const loginErrors = computed(() => ({
-  username: '',
-  password: '',
-}))
-
 const registerErrors = computed(() => {
   const errors: { username: string; password: string; confirmPassword: string } = {
     username: '',

@@ -25,7 +25,7 @@ export const useUserStore = defineStore('user', () => {
   const isLoggedIn = computed(() => !!token.value)
 
   // Actions
-  async function login(data: LoginRequest, rememberMe: boolean = false): Promise<void> {
+  async function login(data: LoginRequest, _rememberMe: boolean = false): Promise<void> {
     const response = await loginApi(data)
     if (response.data) {
       token.value = response.data.token
