@@ -15,6 +15,12 @@ const router = createRouter({
       // 游客可访问角色广场
     },
     {
+      path: '/chat/:characterId',
+      name: 'chat',
+      component: () => import('@/views/chat/ChatView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/auth',
       name: 'auth',
       component: () => import('@/views/auth/AuthView.vue'),
