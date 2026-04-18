@@ -11,6 +11,7 @@ message ChatRequest {
   string system_prompt = 1;
   repeated Message history = 2;
   string user_message = 3;
+  string voice_type = 4;      // 音色标识，空则不生成音频
 }
 
 message Message {
@@ -20,7 +21,9 @@ message Message {
 
 message ChatResponse {
   oneof payload {
-    string chunk = 1;
+    string chunk = 1;           // LLM 文本 chunk
     string error = 2;
+    bytes audio_chunk = 3;      // 完整句子的 MP3 音频
+    string sentence_text = 4;   // 对应的句子原文
   }
 }
