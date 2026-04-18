@@ -43,6 +43,7 @@ class TTSClient:
         })
         headers = {
             "Authorization": f"Bearer {self._config.api_key}",
+            "VoiceType": voice_type,
         }
 
         try:

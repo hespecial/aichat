@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class TTSConfig(BaseSettings):
-    base_url: str = "qnaigc.com"
+    base_url: str = "openai.qiniu.com"
     api_key: str
     encoding: str = "mp3"
     speed_ratio: float = 1.0
