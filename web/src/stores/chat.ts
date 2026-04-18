@@ -21,7 +21,7 @@ export const useChatStore = defineStore('chat', () => {
   const error = ref('')
 
   // SSE 流式状态（通过 composable）
-  const { isStreaming, streamingContent, startStream, cancelStream } = useSSEStream()
+  const { isStreaming, streamingContent, isWaitingForAudio, startStream, cancelStream } = useSSEStream()
 
   // 音频播放状态（通过 composable）
   const { isPlaying, isMuted, enqueue, stop: stopAudio, toggleMute } = useAudioPlayer()
@@ -217,6 +217,7 @@ export const useChatStore = defineStore('chat', () => {
     error,
     isStreaming,
     streamingContent,
+    isWaitingForAudio,
     characterConversations,
     loadConversation,
     createNewConversation,

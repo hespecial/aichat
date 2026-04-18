@@ -289,6 +289,7 @@ watch(
           :avatar-url="character?.avatar"
           :is-streaming="true"
           :streaming-text="chatStore.streamingContent"
+          :is-waiting-for-audio="chatStore.isWaitingForAudio"
         />
 
         <div

@@ -7,6 +7,7 @@ const TYPEWRITER_SPEED = 30 // ms per character
 export function useSSEStream() {
   const isStreaming = ref(false)
   const streamingContent = ref('')
+  const isWaitingForAudio = ref(false)
   let abortController: AbortController | null = null
 
   // Sentence-synced typewriter state
@@ -35,7 +36,12 @@ export function useSSEStream() {
       if (typewriterQueue.length > 0) {
         currentSentence = typewriterQueue.shift()!
         charIndex = 0
+        isWaitingForAudio.value = false
       } else {
+        // Waiting for next audio chunk — show "..." indicator
+        if (hasAudio && (!sseDone || sentenceQueue.length > 0)) {
+          isWaitingForAudio.value = true
+        }
         checkCompletion()
       }
     }
@@ -57,6 +63,7 @@ export function useSSEStream() {
     if (sseDone && !currentSentence && typewriterQueue.length === 0 && sentenceQueue.length === 0 && pendingOnDone && pendingMessageId !== null) {
       stopTypewriter()
       isStreaming.value = false
+      isWaitingForAudio.value = false
       streamingContent.value = ''
       const done = pendingOnDone
       const id = pendingMessageId
@@ -80,6 +87,7 @@ export function useSSEStream() {
     hasAudio = false
     isStreaming.value = false
     streamingContent.value = ''
+    isWaitingForAudio.value = false
   }
 
   async function startStream(
@@ -115,10 +123,6 @@ export function useSSEStream() {
           onChunk: (chunk: string) => {
             rawBuffer += chunk
             onChunk(chunk)
-            // If no audio mode, feed chunks directly to typewriter
-            if (!hasAudio) {
-              currentSentence = rawBuffer
-            }
           },
           onDone: (messageId: number) => {
             sseDone = true
@@ -126,14 +130,22 @@ export function useSSEStream() {
 
             if (!hasAudio) {
               // No audio at all — show all text via typewriter and finish
-              currentSentence = rawBuffer
-              if (!typewriterTimer) startTypewriter()
+              typewriterQueue.push(rawBuffer)
+              if (!typewriterTimer) {
+                if (!currentSentence && typewriterQueue.length > 0) {
+                  currentSentence = typewriterQueue.shift()!
+                  charIndex = 0
+                }
+                startTypewriter()
+              }
             } else {
               // Audio mode — flush any remaining sentences without audio
               while (sentenceQueue.length > 0) {
                 typewriterQueue.push(sentenceQueue.shift()!)
               }
-              if (!typewriterTimer && (typewriterQueue.length > 0 || currentSentence)) {
+              if (!typewriterTimer && typewriterQueue.length > 0) {
+                currentSentence = typewriterQueue.shift()!
+                charIndex = 0
                 startTypewriter()
               }
               checkCompletion()
@@ -152,6 +164,7 @@ export function useSSEStream() {
             const sentenceText = sentenceQueue.shift()
             if (sentenceText) {
               typewriterQueue.push(sentenceText)
+              isWaitingForAudio.value = false
               if (!typewriterTimer) {
                 // Start typewriter if not running
                 if (!currentSentence && typewriterQueue.length > 0) {
@@ -187,6 +200,7 @@ export function useSSEStream() {
   return {
     isStreaming,
     streamingContent,
+    isWaitingForAudio,
     startStream,
     cancelStream,
   }

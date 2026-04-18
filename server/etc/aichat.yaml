@@ -25,4 +25,4 @@ Auth:
 # AI 服务配置
 AiService:
   Host: localhost:50051
-  Timeout: 60
+  Timeout: 300

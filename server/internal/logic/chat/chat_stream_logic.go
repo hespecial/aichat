@@ -133,7 +133,7 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 
 	timeout := l.svcCtx.Config.AiService.Timeout
 	if timeout <= 0 {
-		timeout = 60
+		timeout = 300
 	}
 	ctx, cancel := context.WithTimeout(l.ctx, time.Duration(timeout)*time.Second)
 	defer cancel()
@@ -160,6 +160,11 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 		}
 		if err != nil {
 			l.Errorf("gRPC stream error: %v", err)
+			// 如果已收到部分文本，保存已有内容并正常结束（可能只是最后一句 TTS 超时）
+			if fullContent != "" {
+				l.Infof("saving partial content (%d bytes) despite stream error", len(fullContent))
+				break
+			}
 			writeSSE(w, sseEvent{Type: "error", Code: int(errors.CodeAIServiceError), Message: "AI 服务响应异常"})
 			return
 		}
