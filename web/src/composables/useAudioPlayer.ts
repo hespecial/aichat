@@ -1,0 +1,92 @@
+// src/composables/useAudioPlayer.ts
+import { ref } from 'vue'
+
+export function useAudioPlayer() {
+  const isPlaying = ref(false)
+  const isMuted = ref(false)
+
+  const queue: HTMLAudioElement[] = []
+  let currentAudio: HTMLAudioElement | null = null
+
+  function releaseAudio(audio: HTMLAudioElement) {
+    audio.pause()
+    audio.src = ''
+    // revoke the blob URL stored as data attribute
+    const url = audio.dataset.blobUrl
+    if (url) {
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  function playNext() {
+    if (queue.length === 0) {
+      isPlaying.value = false
+      currentAudio = null
+      return
+    }
+
+    currentAudio = queue.shift()!
+    isPlaying.value = true
+
+    currentAudio.onended = () => {
+      releaseAudio(currentAudio!)
+      playNext()
+    }
+
+    currentAudio.onerror = () => {
+      console.warn('Audio playback failed, skipping')
+      releaseAudio(currentAudio!)
+      playNext()
+    }
+
+    currentAudio.play().catch(() => {
+      console.warn('Audio play() rejected, skipping')
+      releaseAudio(currentAudio!)
+      playNext()
+    })
+  }
+
+  function enqueue(base64Audio: string) {
+    if (isMuted.value) return
+
+    try {
+      const binary = atob(base64Audio)
+      const bytes = new Uint8Array(binary.length)
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i)
+      }
+      const blob = new Blob([bytes], { type: 'audio/mp3' })
+      const url = URL.createObjectURL(blob)
+      const audio = new Audio(url)
+      audio.dataset.blobUrl = url
+      queue.push(audio)
+
+      if (!currentAudio) {
+        playNext()
+      }
+    } catch (e) {
+      console.warn('Failed to decode audio:', e)
+    }
+  }
+
+  function stop() {
+    if (currentAudio) {
+      releaseAudio(currentAudio)
+      currentAudio = null
+    }
+    for (const audio of queue) {
+      releaseAudio(audio)
+    }
+    queue.length = 0
+    isPlaying.value = false
+  }
+
+  function toggleMute() {
+    isMuted.value = !isMuted.value
+    if (isMuted.value) {
+      stop()
+    }
+  }
+
+  return { isPlaying, isMuted, enqueue, stop, toggleMute }
+}
