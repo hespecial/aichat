@@ -9,27 +9,35 @@ export function useSSEStream() {
   const streamingContent = ref('')
   let abortController: AbortController | null = null
 
-  // Typewriter state
-  let pendingBuffer = ''
-  let displayIndex = 0
+  // Sentence-synced typewriter state
+  let sentenceQueue: string[] = []   // sentences waiting for audio → typewriter
+  let typewriterQueue: string[] = [] // sentences ready to be typed out
+  let revealedText = ''              // text fully revealed so far
+  let currentSentence = ''           // sentence currently being typed
+  let charIndex = 0                  // position within currentSentence
   let typewriterTimer: ReturnType<typeof setInterval> | null = null
   let pendingOnDone: ((messageId: number) => void) | null = null
   let pendingMessageId: number | null = null
+  let sseDone = false
+  let hasAudio = false
 
   function advanceTypewriter() {
-    if (displayIndex < pendingBuffer.length) {
-      displayIndex++
-      streamingContent.value = pendingBuffer.slice(0, displayIndex)
-    } else if (pendingOnDone && pendingMessageId !== null) {
-      // All text revealed and SSE finished
-      stopTypewriter()
-      isStreaming.value = false
-      streamingContent.value = ''
-      const done = pendingOnDone
-      const id = pendingMessageId
-      pendingOnDone = null
-      pendingMessageId = null
-      done(id)
+    if (charIndex < currentSentence.length) {
+      charIndex++
+      streamingContent.value = revealedText + currentSentence.slice(0, charIndex)
+    } else {
+      // Finished current sentence
+      revealedText += currentSentence
+      currentSentence = ''
+      charIndex = 0
+      streamingContent.value = revealedText
+
+      if (typewriterQueue.length > 0) {
+        currentSentence = typewriterQueue.shift()!
+        charIndex = 0
+      } else {
+        checkCompletion()
+      }
     }
   }
 
@@ -45,12 +53,31 @@ export function useSSEStream() {
     }
   }
 
+  function checkCompletion() {
+    if (sseDone && !currentSentence && typewriterQueue.length === 0 && sentenceQueue.length === 0 && pendingOnDone && pendingMessageId !== null) {
+      stopTypewriter()
+      isStreaming.value = false
+      streamingContent.value = ''
+      const done = pendingOnDone
+      const id = pendingMessageId
+      pendingOnDone = null
+      pendingMessageId = null
+      sseDone = false
+      done(id)
+    }
+  }
+
   function resetState() {
     stopTypewriter()
-    pendingBuffer = ''
-    displayIndex = 0
+    sentenceQueue = []
+    typewriterQueue = []
+    revealedText = ''
+    currentSentence = ''
+    charIndex = 0
     pendingOnDone = null
     pendingMessageId = null
+    sseDone = false
+    hasAudio = false
     isStreaming.value = false
     streamingContent.value = ''
   }
@@ -61,18 +88,24 @@ export function useSSEStream() {
     onChunk: (text: string) => void,
     onDone: (messageId: number) => void,
     onError: (code: number, message: string) => void,
-    onSentence?: (text: string) => void,
+    _onSentence?: (text: string) => void,
     onAudio?: (base64: string) => void
   ): Promise<void> {
     abortController = new AbortController()
     isStreaming.value = true
     streamingContent.value = ''
-    pendingBuffer = ''
-    displayIndex = 0
+    sentenceQueue = []
+    typewriterQueue = []
+    revealedText = ''
+    currentSentence = ''
+    charIndex = 0
     pendingOnDone = onDone
     pendingMessageId = null
+    sseDone = false
+    hasAudio = false
 
-    startTypewriter()
+    // Buffer for fallback when no audio (TTS disabled)
+    let rawBuffer = ''
 
     try {
       await sendChatStream(
@@ -80,21 +113,54 @@ export function useSSEStream() {
         content,
         {
           onChunk: (chunk: string) => {
-            pendingBuffer += chunk
+            rawBuffer += chunk
             onChunk(chunk)
+            // If no audio mode, feed chunks directly to typewriter
+            if (!hasAudio) {
+              currentSentence = rawBuffer
+            }
           },
           onDone: (messageId: number) => {
-            // SSE finished — mark it, let typewriter finish before firing onDone
+            sseDone = true
             pendingMessageId = messageId
+
+            if (!hasAudio) {
+              // No audio at all — show all text via typewriter and finish
+              currentSentence = rawBuffer
+              if (!typewriterTimer) startTypewriter()
+            } else {
+              // Audio mode — flush any remaining sentences without audio
+              while (sentenceQueue.length > 0) {
+                typewriterQueue.push(sentenceQueue.shift()!)
+              }
+              if (!typewriterTimer && (typewriterQueue.length > 0 || currentSentence)) {
+                startTypewriter()
+              }
+              checkCompletion()
+            }
           },
           onError: (code: number, message: string) => {
             resetState()
             onError(code, message)
           },
-          onSentence: (text: string) => {
-            onSentence?.(text)
+          onSentence: (_text: string) => {
+            hasAudio = true
+            sentenceQueue.push(_text)
           },
           onAudio: (base64: string) => {
+            // Pair audio with the next pending sentence
+            const sentenceText = sentenceQueue.shift()
+            if (sentenceText) {
+              typewriterQueue.push(sentenceText)
+              if (!typewriterTimer) {
+                // Start typewriter if not running
+                if (!currentSentence && typewriterQueue.length > 0) {
+                  currentSentence = typewriterQueue.shift()!
+                  charIndex = 0
+                }
+                startTypewriter()
+              }
+            }
             onAudio?.(base64)
           },
         },
