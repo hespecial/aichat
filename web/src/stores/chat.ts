@@ -8,6 +8,7 @@ import {
   deleteConversation,
 } from '@/api/conversation'
 import { useSSEStream } from '@/composables/useSSEStream'
+import { useAudioPlayer } from '@/composables/useAudioPlayer'
 import type { Conversation, Message } from '@/types/chat'
 
 export const useChatStore = defineStore('chat', () => {
@@ -21,6 +22,9 @@ export const useChatStore = defineStore('chat', () => {
 
   // SSE 流式状态（通过 composable）
   const { isStreaming, streamingContent, startStream, cancelStream } = useSSEStream()
+
+  // 音频播放状态（通过 composable）
+  const { isPlaying, isMuted, enqueue, stop: stopAudio, toggleMute } = useAudioPlayer()
 
   // 当前角色的所有会话（用于抽屉展示）
   const characterConversations = ref<Conversation[]>([])
@@ -83,6 +87,7 @@ export const useChatStore = defineStore('chat', () => {
     if (!conv) return
 
     cancelStream()
+    stopAudio()
     currentConversation.value = conv
     messages.value = []
     hasMore.value = false
@@ -161,6 +166,10 @@ export const useChatStore = defineStore('chat', () => {
         },
         (_code: number, message: string) => {
           resolve({ success: false, errorMessage: message || 'AI 暂时无法回复' })
+        },
+        undefined, // onSentence - unused
+        (base64: string) => {
+          if (!isMuted.value) enqueue(base64)
         }
       )
     })
@@ -189,6 +198,7 @@ export const useChatStore = defineStore('chat', () => {
 
   function reset() {
     cancelStream()
+    stopAudio()
     currentConversation.value = null
     messages.value = []
     hasMore.value = false
@@ -216,5 +226,8 @@ export const useChatStore = defineStore('chat', () => {
     sendMessage,
     removeConversation,
     reset,
+    isPlaying,
+    isMuted,
+    toggleMute,
   }
 })

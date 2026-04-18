@@ -60,7 +60,9 @@ export function useSSEStream() {
     content: string,
     onChunk: (text: string) => void,
     onDone: (messageId: number) => void,
-    onError: (code: number, message: string) => void
+    onError: (code: number, message: string) => void,
+    onSentence?: (text: string) => void,
+    onAudio?: (base64: string) => void
   ): Promise<void> {
     abortController = new AbortController()
     isStreaming.value = true
@@ -88,6 +90,12 @@ export function useSSEStream() {
           onError: (code: number, message: string) => {
             resetState()
             onError(code, message)
+          },
+          onSentence: (text: string) => {
+            onSentence?.(text)
+          },
+          onAudio: (base64: string) => {
+            onAudio?.(base64)
           },
         },
         abortController.signal
