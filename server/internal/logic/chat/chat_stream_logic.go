@@ -87,7 +87,7 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 	if character.VoiceId.Valid {
 		v, err := l.svcCtx.VoiceModel.FindOne(l.ctx, character.VoiceId.Int64)
 		if err != nil {
-			l.Errorf("failed to find voice: %v", err)
+			l.Errorf("failed to find voice id=%d: %v", character.VoiceId.Int64, err)
 		} else {
 			voiceType = v.Type
 		}
