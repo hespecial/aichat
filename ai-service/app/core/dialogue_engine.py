@@ -37,7 +37,7 @@ class DialogueEngine:
         """
         skill_ids = [s["id"] for s in skills] if skills else []
         tools = get_tools_definitions(skill_ids) if skill_ids else None
-        messages = build_messages(system_prompt, history, user_message, skills=skill_ids)
+        messages = build_messages(system_prompt, history, user_message, skills=skills)
 
         tool_calls: list[ToolCallInfo] = []
 

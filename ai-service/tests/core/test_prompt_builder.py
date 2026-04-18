@@ -63,15 +63,20 @@ def test_empty_skills_leaves_prompt_unchanged():
 
 @patch("app.core.prompt_builder.get_tools_definitions")
 def test_skills_appended_to_system_prompt(mock_get_defs):
-    """skills 非空时追加技能提示到 system_prompt"""
+    """skills 非空时追加技能提示到 system_prompt，使用角色技能显示名"""
     mock_get_defs.return_value = [
         {"type": "function", "function": {"name": "weather", "description": "查询天气"}},
         {"type": "function", "function": {"name": "news", "description": "查询新闻"}},
     ]
-    result = build_messages("你是诸葛亮", [], "今天天气如何？", skills=["weather", "news"])
+    skills = [
+        {"name": "观星", "id": "weather", "desc": "预测天气"},
+        {"name": "八卦", "id": "news", "desc": "获取热点新闻"},
+    ]
+    result = build_messages("你是诸葛亮", [], "今天天气如何？", skills=skills)
     prompt = result[0]["content"]
     assert prompt.startswith("你是诸葛亮")
-    assert "weather" in prompt
-    assert "news" in prompt
+    assert "观星" in prompt
+    assert "八卦" in prompt
+    assert "预测天气" in prompt
     assert "角色语气" in prompt
     mock_get_defs.assert_called_once_with(["weather", "news"])
