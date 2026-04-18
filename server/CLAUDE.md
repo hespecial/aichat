@@ -223,6 +223,7 @@ Name: ai-chat
 Host: 0.0.0.0
 Port: 8000
 Timeout: 120000  # REST 超时（毫秒），SSE 流式需要较长超时
+# 禁用 Go-Zero 内置 Timeout 中间件（timeoutWriter 会缓冲整个响应体，导致 SSE 事件无法实时推送）
 
 # 数据库配置
 DataSource: root:123456@tcp(localhost:3306)/ai_chat?charset=utf8mb4&parseTime=true&loc=Local
@@ -240,7 +241,7 @@ Auth:
 # AI 服务配置（gRPC）
 AiService:
   Host: localhost:50051
-  Timeout: 60  # gRPC 调用超时（秒）
+  Timeout: 300  # gRPC 调用超时（秒），需覆盖 LLM 流式 + 逐句 TTS 合成时间
 ```
 
 ## 常用命令

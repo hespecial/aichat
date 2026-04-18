@@ -141,7 +141,7 @@ Phase 3: 核心对话流程
 Phase 4: 语音交互
 ├── 4.1 ai-service/tts    ✅
 ├── 4.2 server/sse + tts  ✅
-└── 4.3 web/audio
+└── 4.3 web/audio         ✅
 
 Phase 5: 技能系统
 ├── 5.1 ai-service/mcp
@@ -152,7 +152,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 4.2 完成，准备进入 Phase 4.3
+**状态：** Phase 4 完成，准备进入 Phase 5
 
 **已完成：**
 - [x] 需求文档分析
@@ -260,7 +260,18 @@ Phase 6: 整合与优化
   - [x] TTS 端点修复（openai.qiniu.com + VoiceType header）
   - [x] 端到端验证通过（chunk + sentence + audio SSE 事件）
 
-**下一步：** Phase 4.3 - 前端音频播放（audio player queue, Web Audio API）
+- [x] Phase 4.3 - 前端音频播放
+  - [x] useAudioPlayer 组合式函数（HTMLAudioElement 音频队列、顺序播放、资源释放）
+  - [x] SSE 类型扩展（sentence/audio 事件解析）
+  - [x] 句级同步打字机（文本缓冲等待音频 → 音频到达后开始打字）
+  - [x] 音频等待指示器（"..." 弹跳动画，等待下一句音频合成时显示）
+  - [x] AudioWaveform 波形动画组件（5 条竖线，播放时动画）
+  - [x] 静音/取消静音按钮（ChatInput 左侧）
+  - [x] gRPC 超时配置修复（60s → 300s，解决最后一句话音频丢失）
+  - [x] Go-Zero Timeout 中间件禁用（修复 SSE 事件缓冲问题）
+  - [x] 端到端验证通过
+
+**下一步：** Phase 5.1 - AI 服务 MCP 技能系统
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |
