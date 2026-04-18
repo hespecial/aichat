@@ -9,12 +9,15 @@ export function useAudioPlayer() {
   let currentAudio: HTMLAudioElement | null = null
 
   function releaseAudio(audio: HTMLAudioElement) {
+    // Detach handlers BEFORE clearing src to prevent re-entrant error loop
+    audio.onended = null
+    audio.onerror = null
     audio.pause()
-    audio.src = ''
-    // revoke the blob URL stored as data attribute
+    audio.removeAttribute('src')
     const url = audio.dataset.blobUrl
     if (url) {
       URL.revokeObjectURL(url)
+      delete audio.dataset.blobUrl
     }
   }
 
