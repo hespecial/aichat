@@ -3,6 +3,9 @@ import logging
 from app.generated import chat_service_pb2, chat_service_pb2_grpc
 from app.core.dialogue_engine import DialogueEngine
 from app.llm.client import LLMError
+from app.tts.client import TTSError, TTSClient
+from app.tts.config import TTSConfig
+from app.tts.splitter import SentenceSplitter
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +18,12 @@ class ChatServiceServicer(chat_service_pb2_grpc.ChatServiceServicer):
 
     async def ChatStream(self, request, context):
         history = [{"role": msg.role, "content": msg.content} for msg in request.history]
+        tts_enabled = bool(request.voice_type)
+
+        if tts_enabled:
+            tts_client = TTSClient(TTSConfig())
+            splitter = SentenceSplitter()
+
         try:
             async for chunk in self._engine.chat_stream(
                 system_prompt=request.system_prompt,
@@ -24,6 +33,36 @@ class ChatServiceServicer(chat_service_pb2_grpc.ChatServiceServicer):
                 await context.write(
                     chat_service_pb2.ChatResponse(chunk=chunk)
                 )
+
+                if tts_enabled:
+                    sentences = splitter.add(chunk)
+                    for sentence in sentences:
+                        try:
+                            audio = await tts_client.synthesize(sentence, request.voice_type)
+                            await context.write(
+                                chat_service_pb2.ChatResponse(sentence_text=sentence)
+                            )
+                            await context.write(
+                                chat_service_pb2.ChatResponse(audio_chunk=audio)
+                            )
+                        except TTSError as e:
+                            logger.warning("TTS failed for sentence '%s': %s", sentence, e)
+
+            # Flush remaining text in buffer
+            if tts_enabled:
+                remaining = splitter.flush()
+                if remaining:
+                    try:
+                        audio = await tts_client.synthesize(remaining, request.voice_type)
+                        await context.write(
+                            chat_service_pb2.ChatResponse(sentence_text=remaining)
+                        )
+                        await context.write(
+                            chat_service_pb2.ChatResponse(audio_chunk=audio)
+                        )
+                    except TTSError as e:
+                        logger.warning("TTS failed for remaining text '%s': %s", remaining, e)
+
         except LLMError as e:
             logger.warning("LLM error in ChatStream: %s", e)
             await context.write(
