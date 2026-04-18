@@ -80,3 +80,19 @@ def test_skills_appended_to_system_prompt(mock_get_defs):
     assert "预测天气" in prompt
     assert "角色语气" in prompt
     mock_get_defs.assert_called_once_with(["weather", "news"])
+
+
+@patch("app.core.prompt_builder.get_tools_definitions")
+def test_unimplemented_skills_are_filtered_out(mock_get_defs):
+    """没有工具实现的技能不出现在提示中"""
+    mock_get_defs.return_value = [
+        {"type": "function", "function": {"name": "weather", "description": "查询天气"}},
+    ]
+    skills = [
+        {"name": "观星", "id": "weather", "desc": "预测天气"},
+        {"name": "推演", "id": "deduction", "desc": "推算过往"},
+    ]
+    result = build_messages("你是诸葛亮", [], "你好", skills=skills)
+    prompt = result[0]["content"]
+    assert "观星" in prompt
+    assert "推演" not in prompt
