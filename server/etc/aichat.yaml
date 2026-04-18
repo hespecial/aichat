@@ -3,6 +3,12 @@ Host: 0.0.0.0
 Port: 8000
 Timeout: 120000
 
+# 禁用 Go-Zero 内置 Timeout 中间件
+# 原因：该中间件使用 timeoutWriter 缓冲整个响应体，导致 SSE 事件无法实时推送
+# SSE 流式超时由 gRPC context timeout (AiService.Timeout) 控制
+Middlewares:
+  Timeout: false
+
 # 数据库配置
 DataSource: root:123456@tcp(localhost:3306)/ai_chat?charset=utf8mb4&parseTime=true&loc=Local
 
