@@ -8,4 +8,4 @@ class LLMConfig(BaseSettings):
     max_tokens: int = 2048
     temperature: float = 0.7
 
-    model_config = SettingsConfigDict(env_prefix="LLM_", env_file=".env")
+    model_config = SettingsConfigDict(env_prefix="LLM_", env_file=".env", extra="ignore")
