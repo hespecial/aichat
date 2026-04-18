@@ -84,7 +84,7 @@ async def process_message(
 | dialogue | ✅ 完成 | 对话编排引擎（prompt_builder + dialogue_engine） |
 | gRPC 服务 | ✅ 完成 | ChatServiceServicer（端口 50051，默认启动） |
 | tts | ✅ 完成 | TTS 适配层（七牛云 WSS TTS，句级流式，MP3 输出） |
-| stt | ⬜ 未开始 | STT 适配层 |
+| stt | ➖ 不做 | 已裁剪（仅做 TTS 语音播报） |
 | mcp | ⬜ 未开始 | MCP 技能系统 |
 
 ## 依赖管理

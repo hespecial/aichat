@@ -139,8 +139,8 @@ Phase 3: 核心对话流程
 └── 3.5 web/chat
 
 Phase 4: 语音交互
-├── 4.1 ai-service/tts
-├── 4.2 ai-service/stt
+├── 4.1 ai-service/tts    ✅
+├── 4.2 server/sse + tts  （Go 后端 SSE 语音集成）
 └── 4.3 web/audio
 
 Phase 5: 技能系统
@@ -252,7 +252,7 @@ Phase 6: 整合与优化
   - [x] 句级流式 TTS（LLM 逐字输出 → 分句 → 每句合成音频 → gRPC 流返回）
   - [x] 单元测试 39 个 + 集成测试 7 个，全部通过
 
-**下一步：** Phase 4.2 - Go 后端 SSE 语音集成 + AI 服务 STT 模块
+**下一步：** Phase 4.2 - Go 后端 SSE 语音集成（voice 查询 + audio/sentence 事件推送）
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |
