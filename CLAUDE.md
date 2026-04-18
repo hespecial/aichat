@@ -140,7 +140,7 @@ Phase 3: 核心对话流程
 
 Phase 4: 语音交互
 ├── 4.1 ai-service/tts    ✅
-├── 4.2 server/sse + tts  （Go 后端 SSE 语音集成）
+├── 4.2 server/sse + tts  ✅
 └── 4.3 web/audio
 
 Phase 5: 技能系统
@@ -152,7 +152,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 4.1 完成，准备进入 Phase 4.2
+**状态：** Phase 4.2 完成，准备进入 Phase 4.3
 
 **已完成：**
 - [x] 需求文档分析
@@ -252,7 +252,15 @@ Phase 6: 整合与优化
   - [x] 句级流式 TTS（LLM 逐字输出 → 分句 → 每句合成音频 → gRPC 流返回）
   - [x] 单元测试 39 个 + 集成测试 7 个，全部通过
 
-**下一步：** Phase 4.2 - Go 后端 SSE 语音集成（voice 查询 + audio/sentence 事件推送）
+- [x] Phase 4.2 - Go 后端 SSE 语音集成
+  - [x] Voice Model 生成（goctl from DDL, 含 FindOne + FindOneByType）
+  - [x] ServiceContext 接入 VoiceModel
+  - [x] chat_stream_logic 集成 TTS（voice 查询 + voice_type 传递 + audio/sentence SSE 事件）
+  - [x] 语音降级处理（voice 查询失败不阻塞聊天）
+  - [x] TTS 端点修复（openai.qiniu.com + VoiceType header）
+  - [x] 端到端验证通过（chunk + sentence + audio SSE 事件）
+
+**下一步：** Phase 4.3 - 前端音频播放（audio player queue, Web Audio API）
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |

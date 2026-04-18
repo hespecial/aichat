@@ -144,9 +144,9 @@ var (
 |------|------|------|
 | auth | ✅ 完成 | 注册/登录/用户信息 |
 | character | ✅ 完成 | 角色列表/角色详情/静态头像 |
-| voice | ⬜ 未开始 | 音色管理（数据已准备） |
+| voice | ✅ 完成 | Voice Model（goctl 生成，FindOne + FindOneByType） |
 | conversation | ✅ 完成 | 会话创建/列表/消息历史/删除 |
-| chat (SSE) | ✅ 完成 | SSE 流式聊天 + gRPC 调用 AI 服务 |
+| chat (SSE) | ✅ 完成 | SSE 流式聊天 + gRPC 调用 AI 服务 + TTS 语音集成 |
 
 ### 数据库表
 
