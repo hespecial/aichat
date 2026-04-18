@@ -51,7 +51,7 @@ def servicer(mock_engine):
 async def test_chat_stream_normal(servicer, mock_engine):
     """正常流式对话：yield 多个 chunk"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         yield "你"
         yield "好"
 
@@ -70,7 +70,7 @@ async def test_chat_stream_normal(servicer, mock_engine):
 async def test_chat_stream_with_history(servicer, mock_engine):
     """带历史消息的对话"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         assert len(history) == 2
         assert history[0]["role"] == "user"
         yield "好的"
@@ -90,7 +90,7 @@ async def test_chat_stream_with_history(servicer, mock_engine):
 async def test_chat_stream_llm_error(servicer, mock_engine):
     """LLM 错误时先 yield 已有 chunk，再 yield error"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         yield "部分"
         raise LLMError("API rate limit", retryable=True)
 
@@ -109,7 +109,7 @@ async def test_chat_stream_llm_error(servicer, mock_engine):
 async def test_chat_stream_empty_response(servicer, mock_engine):
     """空历史 + 正常响应"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         assert history == []
         yield "你好"
 
@@ -129,7 +129,7 @@ async def test_chat_stream_empty_response(servicer, mock_engine):
 async def test_chat_stream_with_tts(mock_engine):
     """TTS 启用时：文本 chunk + 音频 chunk 交织返回"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         yield "你好。"
         yield "我是李白。"
 
@@ -162,7 +162,7 @@ async def test_chat_stream_with_tts(mock_engine):
 async def test_chat_stream_tts_disabled(mock_engine):
     """TTS 未启用时（voice_type 为空），行为与原来一致"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         yield "你好。"
 
     mock_engine.chat_stream = fake_stream
@@ -180,7 +180,7 @@ async def test_chat_stream_tts_disabled(mock_engine):
 async def test_chat_stream_tts_error_isolation(mock_engine):
     """TTS 失败不影响文本流"""
 
-    async def fake_stream(system_prompt, history, user_message):
+    async def fake_stream(system_prompt, history, user_message, skills=None):
         yield "你好。"
         yield "继续。"
 

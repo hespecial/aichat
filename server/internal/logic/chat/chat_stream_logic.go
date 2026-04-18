@@ -93,6 +93,24 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 		}
 	}
 
+	// 解析角色技能列表
+	var skillInfos []types.SkillInfo
+	if character.Skills.Valid && character.Skills.String != "" && character.Skills.String != "[]" {
+		if err := json.Unmarshal([]byte(character.Skills.String), &skillInfos); err != nil {
+			l.Errorf("failed to parse skills for character %d: %v", character.Id, err)
+		}
+	}
+
+	// 构造 gRPC skills
+	var skillsProto []*rpc.SkillInfo
+	for _, s := range skillInfos {
+		skillsProto = append(skillsProto, &rpc.SkillInfo{
+			Name: s.Name,
+			Id:   s.Id,
+			Desc: s.Desc,
+		})
+	}
+
 	// 4. 查最近消息作为 history
 	recentMsgs, err := l.svcCtx.MessagesModel.FindRecentByConversationId(l.ctx, req.Id, 20)
 	if err != nil {
@@ -144,6 +162,7 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 		History:      historyProto,
 		UserMessage:  req.Content,
 		VoiceType:    voiceType,
+		Skills:       skillsProto,
 	})
 	if err != nil {
 		l.Errorf("failed to call AI service: %v", err)

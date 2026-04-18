@@ -19,6 +19,7 @@ class ChatServiceServicer(chat_service_pb2_grpc.ChatServiceServicer):
     async def ChatStream(self, request, context):
         history = [{"role": msg.role, "content": msg.content} for msg in request.history]
         tts_enabled = bool(request.voice_type)
+        skills = [{"name": s.name, "id": s.id, "desc": s.desc} for s in request.skills] if request.skills else None
 
         if tts_enabled:
             tts_client = TTSClient(TTSConfig())
@@ -29,6 +30,7 @@ class ChatServiceServicer(chat_service_pb2_grpc.ChatServiceServicer):
                 system_prompt=request.system_prompt,
                 history=history,
                 user_message=request.user_message,
+                skills=skills,
             ):
                 await context.write(
                     chat_service_pb2.ChatResponse(chunk=chunk)

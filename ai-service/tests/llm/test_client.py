@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from openai import APITimeoutError, AuthenticationError, RateLimitError
 
-from app.llm.client import LLMClient, LLMError
+from app.llm.client import LLMClient, LLMError, TextChunk, ToolCallInfo
 from app.llm.config import LLMConfig
 
 
@@ -63,17 +63,39 @@ async def test_chat_passes_correct_params(client):
 
 
 def _make_chunk(content: str | None) -> AsyncMock:
-    """构造模拟的 stream chunk"""
+    """构造模拟的 stream chunk（纯文本）"""
     chunk = AsyncMock()
     chunk.choices = [AsyncMock()]
     chunk.choices[0].delta = AsyncMock()
     chunk.choices[0].delta.content = content
+    chunk.choices[0].delta.tool_calls = None
+    return chunk
+
+
+def _make_tool_call_chunk(
+    index: int,
+    tc_id: str | None = None,
+    name: str | None = None,
+    arguments: str | None = None,
+) -> AsyncMock:
+    """构造模拟的 tool_call stream chunk"""
+    chunk = AsyncMock()
+    chunk.choices = [AsyncMock()]
+    chunk.choices[0].delta = AsyncMock()
+    chunk.choices[0].delta.content = None
+    tc_delta = AsyncMock()
+    tc_delta.index = index
+    tc_delta.id = tc_id
+    tc_delta.function = AsyncMock()
+    tc_delta.function.name = name
+    tc_delta.function.arguments = arguments
+    chunk.choices[0].delta.tool_calls = [tc_delta]
     return chunk
 
 
 @pytest.mark.asyncio
-async def test_chat_stream_yields_chunks(client):
-    """chat_stream() 逐 chunk 输出"""
+async def test_chat_stream_yields_text_chunks(client):
+    """chat_stream() 逐 chunk 输出 TextChunk"""
     chunks = [_make_chunk("你"), _make_chunk("好"), _make_chunk("！"), _make_chunk(None)]
 
     async def mock_stream(**kwargs):
@@ -86,8 +108,9 @@ async def test_chat_stream_yields_chunks(client):
     with patch.object(client._client.chat.completions, "create", side_effect=mock_create_fn):
         messages = [{"role": "system", "content": "system"}, {"role": "user", "content": "你好"}]
         result = []
-        async for text in client.chat_stream(messages):
-            result.append(text)
+        async for event in client.chat_stream(messages):
+            assert isinstance(event, TextChunk)
+            result.append(event.content)
     assert result == ["你", "好", "！"]
 
 
@@ -107,6 +130,72 @@ async def test_chat_stream_passes_correct_params(client):
         call_kwargs = mock_create.call_args.kwargs
         assert call_kwargs["stream"] is True
         assert call_kwargs["model"] == "doubao-seed-2.0-pro"
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_yields_tool_call(client):
+    """chat_stream() yield ToolCallInfo（参数分片累积）"""
+    chunks = [
+        _make_tool_call_chunk(0, tc_id="call_123", name="weather", arguments='{"ci'),
+        _make_tool_call_chunk(0, tc_id=None, name=None, arguments='ty": "北京"}'),
+    ]
+
+    async def mock_stream(**kwargs):
+        for chunk in chunks:
+            yield chunk
+
+    async def mock_create_fn(**kwargs):
+        return mock_stream(**kwargs)
+
+    with patch.object(client._client.chat.completions, "create", side_effect=mock_create_fn):
+        events = []
+        async for event in client.chat_stream(
+            messages=[{"role": "user", "content": "hi"}],
+            tools=[{"type": "function", "function": {"name": "weather"}}],
+        ):
+            events.append(event)
+
+    assert len(events) == 1
+    assert isinstance(events[0], ToolCallInfo)
+    assert events[0].id == "call_123"
+    assert events[0].name == "weather"
+    assert events[0].arguments == '{"city": "北京"}'
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_passes_tools_param(client):
+    """chat_stream() 透传 tools 参数"""
+    async def mock_stream(**kwargs):
+        yield _make_chunk("ok")
+
+    async def mock_create_fn(**kwargs):
+        return mock_stream(**kwargs)
+
+    tools = [{"type": "function", "function": {"name": "weather"}}]
+    with patch.object(client._client.chat.completions, "create", side_effect=mock_create_fn) as mock_create:
+        async for _ in client.chat_stream(
+            messages=[{"role": "user", "content": "hi"}],
+            tools=tools,
+        ):
+            break
+        call_kwargs = mock_create.call_args.kwargs
+        assert call_kwargs["tools"] == tools
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_no_tools_when_none(client):
+    """chat_stream() tools=None 时不传 tools 参数"""
+    async def mock_stream(**kwargs):
+        yield _make_chunk("ok")
+
+    async def mock_create_fn(**kwargs):
+        return mock_stream(**kwargs)
+
+    with patch.object(client._client.chat.completions, "create", side_effect=mock_create_fn) as mock_create:
+        async for _ in client.chat_stream(messages=[{"role": "user", "content": "hi"}]):
+            break
+        call_kwargs = mock_create.call_args.kwargs
+        assert "tools" not in call_kwargs
 
 
 # --- error handling tests ---

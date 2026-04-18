@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x12\x63hat_service.proto\x12\taiservice\"s\n\x0b\x43hatRequest\x12\x15\n\rsystem_prompt\x18\x01 \x01(\t\x12#\n\x07history\x18\x02 \x03(\x0b\x32\x12.aiservice.Message\x12\x14\n\x0cuser_message\x18\x03 \x01(\t\x12\x12\n\nvoice_type\x18\x04 \x01(\t\"(\n\x07Message\x12\x0c\n\x04role\x18\x01 \x01(\t\x12\x0f\n\x07\x63ontent\x18\x02 \x01(\t\"k\n\x0c\x43hatResponse\x12\x0f\n\x05\x63hunk\x18\x01 \x01(\tH\x00\x12\x0f\n\x05\x65rror\x18\x02 \x01(\tH\x00\x12\x15\n\x0b\x61udio_chunk\x18\x03 \x01(\x0cH\x00\x12\x17\n\rsentence_text\x18\x04 \x01(\tH\x00\x42\t\n\x07payload2N\n\x0b\x43hatService\x12?\n\nChatStream\x12\x16.aiservice.ChatRequest\x1a\x17.aiservice.ChatResponse0\x01\x42\rZ\x0b\x61i-chat/rpcb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x12\x63hat_service.proto\x12\taiservice\"3\n\tSkillInfo\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\n\n\x02id\x18\x02 \x01(\t\x12\x0c\n\x04\x64\x65sc\x18\x03 \x01(\t\"\x99\x01\n\x0b\x43hatRequest\x12\x15\n\rsystem_prompt\x18\x01 \x01(\t\x12#\n\x07history\x18\x02 \x03(\x0b\x32\x12.aiservice.Message\x12\x14\n\x0cuser_message\x18\x03 \x01(\t\x12\x12\n\nvoice_type\x18\x04 \x01(\t\x12$\n\x06skills\x18\x05 \x03(\x0b\x32\x14.aiservice.SkillInfo\"(\n\x07Message\x12\x0c\n\x04role\x18\x01 \x01(\t\x12\x0f\n\x07\x63ontent\x18\x02 \x01(\t\"k\n\x0c\x43hatResponse\x12\x0f\n\x05\x63hunk\x18\x01 \x01(\tH\x00\x12\x0f\n\x05\x65rror\x18\x02 \x01(\tH\x00\x12\x15\n\x0b\x61udio_chunk\x18\x03 \x01(\x0cH\x00\x12\x17\n\rsentence_text\x18\x04 \x01(\tH\x00\x42\t\n\x07payload2N\n\x0b\x43hatService\x12?\n\nChatStream\x12\x16.aiservice.ChatRequest\x1a\x17.aiservice.ChatResponse0\x01\x42\rZ\x0b\x61i-chat/rpcb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,12 +32,14 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'chat_service_pb2', _globals
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z\013ai-chat/rpc'
-  _globals['_CHATREQUEST']._serialized_start=33
-  _globals['_CHATREQUEST']._serialized_end=148
-  _globals['_MESSAGE']._serialized_start=150
-  _globals['_MESSAGE']._serialized_end=190
-  _globals['_CHATRESPONSE']._serialized_start=192
-  _globals['_CHATRESPONSE']._serialized_end=299
-  _globals['_CHATSERVICE']._serialized_start=301
-  _globals['_CHATSERVICE']._serialized_end=379
+  _globals['_SKILLINFO']._serialized_start=33
+  _globals['_SKILLINFO']._serialized_end=84
+  _globals['_CHATREQUEST']._serialized_start=87
+  _globals['_CHATREQUEST']._serialized_end=240
+  _globals['_MESSAGE']._serialized_start=242
+  _globals['_MESSAGE']._serialized_end=282
+  _globals['_CHATRESPONSE']._serialized_start=284
+  _globals['_CHATRESPONSE']._serialized_end=391
+  _globals['_CHATSERVICE']._serialized_start=393
+  _globals['_CHATSERVICE']._serialized_end=471
 # @@protoc_insertion_point(module_scope)

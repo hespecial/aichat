@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from app.core.prompt_builder import build_messages
 
 
@@ -25,7 +27,6 @@ def test_truncation():
     """超过 max_history 时截断旧消息"""
     history = [{"role": "user", "content": f"消息{i}"} for i in range(10)]
     result = build_messages("system", history, "最新消息", max_history=5)
-    # system + max_history(5) + user_message = 7
     assert len(result) == 7
     assert result[-1] == {"role": "user", "content": "最新消息"}
     assert result[1]["content"] == "消息5"
@@ -45,5 +46,32 @@ def test_default_max_history():
     """默认 max_history=20"""
     history = [{"role": "user", "content": f"msg{i}"} for i in range(25)]
     result = build_messages("system", history, "new")
-    # system + 20 history + user = 22
     assert len(result) == 22
+
+
+def test_no_skills_leaves_prompt_unchanged():
+    """skills=None 时不追加技能提示"""
+    result = build_messages("你是李白", [], "你好", skills=None)
+    assert result[0]["content"] == "你是李白"
+
+
+def test_empty_skills_leaves_prompt_unchanged():
+    """skills=[] 时不追加技能提示"""
+    result = build_messages("你是李白", [], "你好", skills=[])
+    assert result[0]["content"] == "你是李白"
+
+
+@patch("app.core.prompt_builder.get_tools_definitions")
+def test_skills_appended_to_system_prompt(mock_get_defs):
+    """skills 非空时追加技能提示到 system_prompt"""
+    mock_get_defs.return_value = [
+        {"type": "function", "function": {"name": "weather", "description": "查询天气"}},
+        {"type": "function", "function": {"name": "news", "description": "查询新闻"}},
+    ]
+    result = build_messages("你是诸葛亮", [], "今天天气如何？", skills=["weather", "news"])
+    prompt = result[0]["content"]
+    assert prompt.startswith("你是诸葛亮")
+    assert "weather" in prompt
+    assert "news" in prompt
+    assert "角色语气" in prompt
+    mock_get_defs.assert_called_once_with(["weather", "news"])
