@@ -4,10 +4,12 @@ import { ref, nextTick } from 'vue'
 
 const props = defineProps<{
   disabled?: boolean
+  isMuted?: boolean
 }>()
 
 const emit = defineEmits<{
   send: [content: string]
+  'toggle-mute': []
 }>()
 
 const inputText = ref('')
@@ -47,6 +49,25 @@ function handleKeydown(e: KeyboardEvent) {
 <template>
   <div class="border-t border-black/10 bg-white px-4 py-3">
     <div class="flex items-end gap-3 max-w-3xl mx-auto">
+      <button
+        @click="emit('toggle-mute')"
+        class="flex-shrink-0 w-10 h-10 flex items-center justify-center
+               rounded-lg border border-black/10
+               hover:bg-black/5 transition-colors"
+        :title="isMuted ? '开启语音' : '静音'"
+      >
+        <!-- Speaker on (not muted) -->
+        <svg v-if="!isMuted" class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+        </svg>
+        <!-- Speaker off (muted) -->
+        <svg v-else class="w-5 h-5 text-black/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round" stroke-width="2" />
+          <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round" stroke-width="2" />
+        </svg>
+      </button>
       <textarea
         ref="textarea"
         v-model="inputText"

@@ -10,6 +10,7 @@ import MessageBubble from '@/components/MessageBubble.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import TypingIndicator from '@/components/TypingIndicator.vue'
 import ConversationDrawer from '@/components/ConversationDrawer.vue'
+import AudioWaveform from '@/components/AudioWaveform.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -290,6 +291,14 @@ watch(
           :streaming-text="chatStore.streamingContent"
         />
 
+        <div
+          v-if="chatStore.isStreaming && chatStore.isPlaying"
+          class="flex items-center gap-1.5 pl-11"
+        >
+          <AudioWaveform :active="true" />
+          <span class="text-xs text-black/40">播放中</span>
+        </div>
+
         <TypingIndicator
           v-if="chatStore.isStreaming && !chatStore.streamingContent"
           :avatar-url="character?.avatar"
@@ -298,7 +307,12 @@ watch(
     </div>
 
     <!-- 输入区域 -->
-    <ChatInput :disabled="chatStore.isStreaming" @send="handleSend" />
+    <ChatInput
+      :disabled="chatStore.isStreaming"
+      :is-muted="chatStore.isMuted"
+      @send="handleSend"
+      @toggle-mute="chatStore.toggleMute()"
+    />
 
     <!-- 历史会话抽屉 -->
     <ConversationDrawer
