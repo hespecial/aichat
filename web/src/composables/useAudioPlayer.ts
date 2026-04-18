@@ -25,24 +25,25 @@ export function useAudioPlayer() {
       return
     }
 
-    currentAudio = queue.shift()!
+    const audio = queue.shift()!
+    currentAudio = audio
     isPlaying.value = true
 
-    currentAudio.onended = () => {
-      releaseAudio(currentAudio!)
-      playNext()
+    audio.onended = () => {
+      releaseAudio(audio)
+      if (currentAudio === audio) playNext()
     }
 
-    currentAudio.onerror = () => {
+    audio.onerror = () => {
       console.warn('Audio playback failed, skipping')
-      releaseAudio(currentAudio!)
-      playNext()
+      releaseAudio(audio)
+      if (currentAudio === audio) playNext()
     }
 
-    currentAudio.play().catch(() => {
+    audio.play().catch(() => {
       console.warn('Audio play() rejected, skipping')
-      releaseAudio(currentAudio!)
-      playNext()
+      releaseAudio(audio)
+      if (currentAudio === audio) playNext()
     })
   }
 
