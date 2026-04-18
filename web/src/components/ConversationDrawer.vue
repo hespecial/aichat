@@ -33,14 +33,14 @@ function formatTime(timeStr: string): string {
 
 <template>
   <Teleport to="body">
-    <Transition name="drawer">
+    <Transition name="modal">
       <div
         v-if="visible"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-black/30"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30"
         @click="handleBackdropClick"
       >
         <div
-          class="w-full max-w-lg bg-white rounded-t-xl max-h-[60vh] flex flex-col"
+          class="w-full max-w-lg h-[70vh] bg-white rounded-lg flex flex-col shadow-lg"
           @click.stop
         >
           <!-- 标题栏 -->
@@ -83,20 +83,21 @@ function formatTime(timeStr: string): string {
 </template>
 
 <style scoped>
-.drawer-enter-active,
-.drawer-leave-active {
+.modal-enter-active,
+.modal-leave-active {
   transition: opacity 0.2s ease;
 }
-.drawer-enter-active > div,
-.drawer-leave-active > div {
-  transition: transform 0.2s ease;
+.modal-enter-active > div,
+.modal-leave-active > div {
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
-.drawer-enter-from,
-.drawer-leave-to {
+.modal-enter-from,
+.modal-leave-to {
   opacity: 0;
 }
-.drawer-enter-from > div,
-.drawer-leave-to > div {
-  transform: translateY(100%);
+.modal-enter-from > div,
+.modal-leave-to > div {
+  transform: scale(0.95);
+  opacity: 0;
 }
 </style>
