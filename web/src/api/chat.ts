@@ -64,6 +64,12 @@ export function sendChatStream(
                 case 'chunk':
                   callbacks.onChunk(event.content)
                   break
+                case 'sentence':
+                  callbacks.onSentence(event.content)
+                  break
+                case 'audio':
+                  callbacks.onAudio(event.content)
+                  break
                 case 'done':
                   callbacks.onDone(event.messageId)
                   break
