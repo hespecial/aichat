@@ -27,23 +27,28 @@ defineProps<{ active: boolean }>()
   height: 4px;
   background: #000;
   border-radius: 1.5px;
-  transition: height 0.2s ease;
+  animation: waveform-bar 0.6s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 .active .bar:nth-child(1) {
-  animation: waveform-bar 0.6s ease-in-out infinite;
+  animation-delay: 0s;
 }
 .active .bar:nth-child(2) {
-  animation: waveform-bar 0.6s ease-in-out 0.1s infinite;
+  animation-delay: 0.1s;
 }
 .active .bar:nth-child(3) {
-  animation: waveform-bar 0.6s ease-in-out 0.2s infinite;
+  animation-delay: 0.2s;
 }
 .active .bar:nth-child(4) {
-  animation: waveform-bar 0.6s ease-in-out 0.3s infinite;
+  animation-delay: 0.3s;
 }
 .active .bar:nth-child(5) {
-  animation: waveform-bar 0.6s ease-in-out 0.15s infinite;
+  animation-delay: 0.15s;
+}
+
+.active .bar {
+  animation-play-state: running;
 }
 
 @keyframes waveform-bar {

@@ -292,7 +292,7 @@ watch(
         />
 
         <div
-          v-if="chatStore.isStreaming && chatStore.isPlaying"
+          v-if="chatStore.isPlaying"
           class="flex items-center gap-1.5 pl-11"
         >
           <AudioWaveform :active="true" />
