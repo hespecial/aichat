@@ -152,7 +152,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 3.5 完成，准备进入 Phase 4
+**状态：** Phase 4.1 完成，准备进入 Phase 4.2
 
 **已完成：**
 - [x] 需求文档分析
@@ -242,7 +242,17 @@ Phase 6: 整合与优化
   - [x] 角色招呼语展示
   - [x] 构建通过（vue-tsc + vite build）
 
-**下一步：** Phase 4.1 - AI 服务 TTS 模块
+- [x] Phase 4.1 - AI 服务 TTS 适配层
+  - [x] TTSConfig 配置管理（pydantic-settings, TTS_ 前缀, .env）
+  - [x] SentenceSplitter 句级切分（按 。！？…；\n 分句）
+  - [x] TTSClient 七牛云 WSS TTS 封装（async synthesize, MP3 输出）
+  - [x] TTSError 错误封装（retryable 标记）
+  - [x] gRPC Proto 扩展（ChatRequest.voice_type + ChatResponse.audio_chunk/sentence_text）
+  - [x] ChatServiceServicer TTS 叠加层（可选启用，失败不影响文本流）
+  - [x] 句级流式 TTS（LLM 逐字输出 → 分句 → 每句合成音频 → gRPC 流返回）
+  - [x] 单元测试 39 个 + 集成测试 7 个，全部通过
+
+**下一步：** Phase 4.2 - Go 后端 SSE 语音集成 + AI 服务 STT 模块
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |

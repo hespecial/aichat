@@ -10,6 +10,7 @@
 | uv | latest | 包管理器 |
 | gRPC | 1.60+ | RPC 框架 |
 | OpenAI | 1.10+ | LLM SDK |
+| websockets | 12.0+ | TTS WSS 客户端 |
 | MCP | 0.9+ | 技能协议 |
 
 ## 目录结构
@@ -27,6 +28,10 @@ ai-service/
 │   │   └── prompt_builder.py
 │   ├── mcp/                 # MCP 技能系统
 │   ├── tts/                 # TTS 适配层
+│   │   ├── __init__.py      # 导出 TTSClient, TTSConfig, TTSError, SentenceSplitter
+│   │   ├── config.py        # TTSConfig（pydantic-settings, TTS_ 前缀）
+│   │   ├── client.py        # TTSClient（七牛云 WSS TTS）+ TTSError
+│   │   └── splitter.py      # SentenceSplitter（句级切分：。！？…；\n）
 │   ├── stt/                 # STT 适配层
 │   ├── llm/                 # LLM 适配层
 │   │   ├── client.py        # LLMClient（chat + chat_stream）
@@ -37,7 +42,9 @@ ai-service/
 │   └── chat_service.proto   # ChatStream RPC 定义
 ├── tests/                   # 测试
 │   ├── core/                # dialogue_engine + prompt_builder 测试
-│   └── services/            # chat_service 测试
+│   ├── tts/                 # TTS 模块测试（config + splitter + client）
+│   ├── llm/                 # LLM 模块测试
+│   └── services/            # chat_service 测试（含 TTS 集成测试）
 ├── .env                     # LLM API 配置（七牛云）
 └── pyproject.toml           # 依赖声明
 ```
@@ -76,7 +83,7 @@ async def process_message(
 | llm | ✅ 完成 | LLM 适配层（七牛云 doubao-seed-2.0-pro） |
 | dialogue | ✅ 完成 | 对话编排引擎（prompt_builder + dialogue_engine） |
 | gRPC 服务 | ✅ 完成 | ChatServiceServicer（端口 50051，默认启动） |
-| tts | ⬜ 未开始 | TTS 适配层 |
+| tts | ✅ 完成 | TTS 适配层（七牛云 WSS TTS，句级流式，MP3 输出） |
 | stt | ⬜ 未开始 | STT 适配层 |
 | mcp | ⬜ 未开始 | MCP 技能系统 |
 
