@@ -3,6 +3,7 @@ package chat
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -81,6 +82,17 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 	// 追加 TTS 友好约束：禁止动作神态等非语言描写
 	systemPrompt += "\n\n重要约束：你的回复将被语音播报，因此只能包含角色说出的纯对话内容。禁止使用括号、星号或任何格式包裹的动作描写、神态描写、心理描写或环境描写（如*微笑*、（叹气）、[低声]等）。只输出角色说的话。"
 
+	// 查询角色音色
+	var voiceType string
+	if character.VoiceId.Valid {
+		v, err := l.svcCtx.VoiceModel.FindOne(l.ctx, character.VoiceId.Int64)
+		if err != nil {
+			l.Errorf("failed to find voice: %v", err)
+		} else {
+			voiceType = v.Type
+		}
+	}
+
 	// 4. 查最近消息作为 history
 	recentMsgs, err := l.svcCtx.MessagesModel.FindRecentByConversationId(l.ctx, req.Id, 20)
 	if err != nil {
@@ -131,6 +143,7 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 		SystemPrompt: systemPrompt,
 		History:      historyProto,
 		UserMessage:  req.Content,
+		VoiceType:    voiceType,
 	})
 	if err != nil {
 		l.Errorf("failed to call AI service: %v", err)
@@ -159,6 +172,11 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 			l.Errorf("AI service error: %s", p.Error)
 			writeSSE(w, sseEvent{Type: "error", Code: int(errors.CodeAIServiceError), Message: p.Error})
 			return
+		case *rpc.ChatResponse_SentenceText:
+			writeSSE(w, sseEvent{Type: "sentence", Content: p.SentenceText})
+		case *rpc.ChatResponse_AudioChunk:
+			encoded := base64.StdEncoding.EncodeToString(p.AudioChunk)
+			writeSSE(w, sseEvent{Type: "audio", Content: encoded})
 		}
 	}
 
