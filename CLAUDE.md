@@ -144,7 +144,7 @@ Phase 4: 语音交互
 └── 4.3 web/audio         ✅
 
 Phase 5: 技能系统
-├── 5.1 ai-service/mcp
+├── 5.1 ai-service/tools  ✅
 └── 5.2 web/skill
 
 Phase 6: 整合与优化
@@ -152,7 +152,7 @@ Phase 6: 整合与优化
 
 ## 当前进展
 
-**状态：** Phase 4 完成，准备进入 Phase 5
+**状态：** Phase 5.1 完成，准备进入 Phase 5.2
 
 **已完成：**
 - [x] 需求文档分析
@@ -271,7 +271,20 @@ Phase 6: 整合与优化
   - [x] Go-Zero Timeout 中间件禁用（修复 SSE 事件缓冲问题）
   - [x] 端到端验证通过
 
-**下一步：** Phase 5.1 - AI 服务 MCP 技能系统
+- [x] Phase 5.1 - AI 服务工具技能系统
+  - [x] Tools 模块骨架 + 配置（pydantic-settings, TOOLS_ 前缀）
+  - [x] 城市名→adcode 映射表（337 个市级城市）
+  - [x] 天气工具（高德天气 API，城市参数动态传入）
+  - [x] 新闻工具（百度热搜 API，Top 5）
+  - [x] 工具注册表（OpenAI tools 定义 + 调用分发）
+  - [x] LLM Client 改造（StreamEvent + tools 参数 + tool_call 分片累积）
+  - [x] Prompt Builder 改造（追加技能提示到 system prompt）
+  - [x] Dialogue Engine 改造（tool_call 检测 → 工具执行 → 二次 LLM 请求）
+  - [x] gRPC Proto 扩展（SkillInfo + ChatRequest.skills）
+  - [x] Go Server 改造（传递 character.skills 到 gRPC）
+  - [x] 单元测试 45 个，全部通过
+
+**下一步：** Phase 5.2 - 前端技能展示
 
 **数据库表结构：**
 | 表名 | 说明 | 关联 |

@@ -26,7 +26,13 @@ ai-service/
 │   ├── core/                # 核心引擎
 │   │   ├── dialogue_engine.py
 │   │   └── prompt_builder.py
-│   ├── mcp/                 # MCP 技能系统
+│   ├── tools/                # 工具技能系统
+│   │   ├── __init__.py      # 模块初始化
+│   │   ├── config.py        # ToolsConfig（pydantic-settings, TOOLS_ 前缀）
+│   │   ├── registry.py      # 工具注册表（OpenAI tools 定义 + 调用分发）
+│   │   ├── weather.py       # 天气工具（高德天气 API）
+│   │   ├── news.py          # 新闻工具（百度热搜 API）
+│   │   └── city_adcode.py   # 城市名→adcode 映射表（337 个市级城市）
 │   ├── tts/                 # TTS 适配层
 │   │   ├── __init__.py      # 导出 TTSClient, TTSConfig, TTSError, SentenceSplitter
 │   │   ├── config.py        # TTSConfig（pydantic-settings, TTS_ 前缀）
@@ -44,6 +50,7 @@ ai-service/
 │   ├── core/                # dialogue_engine + prompt_builder 测试
 │   ├── tts/                 # TTS 模块测试（config + splitter + client）
 │   ├── llm/                 # LLM 模块测试
+│   ├── tools/               # 工具模块测试（city_adcode + weather + news + registry）
 │   └── services/            # chat_service 测试（含 TTS 集成测试）
 ├── .env                     # LLM API 配置（七牛云）
 └── pyproject.toml           # 依赖声明
@@ -85,7 +92,7 @@ async def process_message(
 | gRPC 服务 | ✅ 完成 | ChatServiceServicer（端口 50051，默认启动） |
 | tts | ✅ 完成 | TTS 适配层（七牛云 WSS TTS，句级流式，MP3 输出） |
 | stt | ➖ 不做 | 已裁剪（仅做 TTS 语音播报） |
-| mcp | ⬜ 未开始 | MCP 技能系统 |
+| mcp | ✅ 完成 | 工具技能系统（天气+新闻，LLM Function Calling） |
 
 ## 依赖管理
 
