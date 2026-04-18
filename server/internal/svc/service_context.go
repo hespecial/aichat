@@ -8,6 +8,7 @@ import (
 	"ai-chat/model/conversation"
 	"ai-chat/model/message"
 	"ai-chat/model/user"
+	"ai-chat/model/voice"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/stores/sqlx"
@@ -21,6 +22,7 @@ type ServiceContext struct {
 	CharactersModel    character.CharactersModel
 	ConversationsModel conversation.ConversationsModel
 	MessagesModel      message.MessagesModel
+	VoiceModel         voice.VoiceModel
 	AiServiceConn      *grpc.ClientConn
 }
 
@@ -41,6 +43,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		CharactersModel:    character.NewCharactersModel(conn, c.Cache),
 		ConversationsModel: conversation.NewConversationsModel(conn, c.Cache),
 		MessagesModel:      message.NewMessagesModel(conn, c.Cache),
+		VoiceModel:         voice.NewVoiceModel(conn, c.Cache),
 		AiServiceConn:      aiConn,
 	}
 }
