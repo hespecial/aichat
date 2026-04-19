@@ -1,6 +1,17 @@
 """工具注册表：管理 OpenAI tools 定义和工具执行分发。"""
 
-from app.tools import news, weather
+from app.tools import deduction, news, weather
+
+# 工具执行所需的上下文（由 chat_service 设置）
+_user_id: int = 0
+_current_character_id: int = 0
+
+
+def set_tool_context(user_id: int, current_character_id: int) -> None:
+    """设置工具执行所需的上下文信息。"""
+    global _user_id, _current_character_id
+    _user_id = user_id
+    _current_character_id = current_character_id
 
 
 def get_tools_definitions(skill_ids: list[str]) -> list[dict]:
@@ -42,6 +53,18 @@ def get_tools_definitions(skill_ids: list[str]) -> list[dict]:
                 },
             },
         },
+        "deduction": {
+            "type": "function",
+            "function": {
+                "name": "deduction",
+                "description": "推演该用户上一个交谈的角色是谁。当用户问到之前和谁聊过天时使用此技能。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "required": [],
+                },
+            },
+        },
     }
 
     return [all_tools[sid] for sid in skill_ids if sid in all_tools]
@@ -64,4 +87,6 @@ async def execute_tool(name: str, arguments: dict) -> str:
         return await weather.query_weather(arguments["city"])
     if name == "news":
         return await news.query_news()
+    if name == "deduction":
+        return await deduction.query_last_character(_user_id, _current_character_id)
     raise ValueError(f"Unknown tool: {name}")

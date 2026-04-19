@@ -158,11 +158,13 @@ func (l *ChatStreamLogic) ChatStream(req *types.ChatStreamRequest, w http.Respon
 
 	client := rpc.NewChatServiceClient(l.svcCtx.AiServiceConn)
 	stream, err := client.ChatStream(ctx, &rpc.ChatRequest{
-		SystemPrompt: systemPrompt,
-		History:      historyProto,
-		UserMessage:  req.Content,
-		VoiceType:    voiceType,
-		Skills:       skillsProto,
+		SystemPrompt:       systemPrompt,
+		History:            historyProto,
+		UserMessage:        req.Content,
+		VoiceType:          voiceType,
+		Skills:             skillsProto,
+		UserId:             userId,
+		CurrentCharacterId: conv.CharacterId,
 	})
 	if err != nil {
 		l.Errorf("failed to call AI service: %v", err)

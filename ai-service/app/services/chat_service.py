@@ -3,6 +3,7 @@ import logging
 from app.generated import chat_service_pb2, chat_service_pb2_grpc
 from app.core.dialogue_engine import DialogueEngine
 from app.llm.client import LLMError
+from app.tools.registry import set_tool_context
 from app.tts.client import TTSError, TTSClient
 from app.tts.config import TTSConfig
 from app.tts.splitter import SentenceSplitter
@@ -20,6 +21,10 @@ class ChatServiceServicer(chat_service_pb2_grpc.ChatServiceServicer):
         history = [{"role": msg.role, "content": msg.content} for msg in request.history]
         tts_enabled = bool(request.voice_type)
         skills = [{"name": s.name, "id": s.id, "desc": s.desc} for s in request.skills] if request.skills else None
+
+        # 设置工具上下文（供推演等需要 user_id 的工具使用）
+        if request.user_id and request.current_character_id:
+            set_tool_context(request.user_id, request.current_character_id)
 
         if tts_enabled:
             tts_client = TTSClient(TTSConfig())

@@ -19,6 +19,8 @@ message ChatRequest {
   string user_message = 3;
   string voice_type = 4;
   repeated SkillInfo skills = 5;
+  int64 user_id = 6;
+  int64 current_character_id = 7;
 }
 
 message Message {

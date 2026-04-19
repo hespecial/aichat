@@ -15,6 +15,7 @@ type (
 	ConversationsModel interface {
 		conversationsModel
 		FindAll(ctx context.Context, userId int64) ([]*Conversations, error)
+		FindLastCharacter(ctx context.Context, userId int64, excludeCharacterId int64) (int64, error)
 	}
 
 	customConversationsModel struct {
@@ -37,4 +38,14 @@ func (m *customConversationsModel) FindAll(ctx context.Context, userId int64) ([
 		return nil, err
 	}
 	return conversations, nil
+}
+
+func (m *customConversationsModel) FindLastCharacter(ctx context.Context, userId int64, excludeCharacterId int64) (int64, error) {
+	var characterId int64
+	query := `SELECT character_id FROM conversations WHERE user_id = ? AND character_id != ? ORDER BY updated_at DESC LIMIT 1`
+	err := m.QueryRowNoCacheCtx(ctx, &characterId, query, userId, excludeCharacterId)
+	if err != nil {
+		return 0, err
+	}
+	return characterId, nil
 }

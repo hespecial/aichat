@@ -10,6 +10,7 @@ import (
 	character "ai-chat/internal/handler/character"
 	chat "ai-chat/internal/handler/chat"
 	conversation "ai-chat/internal/handler/conversation"
+	innersvc "ai-chat/internal/handler/innersvc"
 	"ai-chat/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -107,5 +108,17 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		},
 		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 		rest.WithPrefix("/api/v1"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 查询用户上一个交谈的角色
+				Method:  http.MethodGet,
+				Path:    "/last-character",
+				Handler: innersvc.LastCharacterHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/internal/v1"),
 	)
 }

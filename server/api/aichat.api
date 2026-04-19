@@ -217,3 +217,28 @@ service aichat {
 	post /conversations/:id/chat (ChatStreamRequest)
 }
 
+// ==================== Internal 内部接口 ====================
+type (
+	// 上一个角色查询请求
+	LastCharacterRequest {
+		UserId             int64 `form:"userId"`
+		ExcludeCharacterId int64 `form:"excludeCharacterId"`
+	}
+	// 上一个角色查询响应
+	LastCharacterResponse {
+		CharacterId   int64  `json:"characterId"`
+		CharacterName string `json:"characterName"`
+	}
+)
+
+// 内部接口（无认证，仅供 ai-service 调用）
+@server (
+	prefix: /internal/v1
+	group:  innersvc
+)
+service aichat {
+	@doc "查询用户上一个交谈的角色"
+	@handler LastCharacterHandler
+	get /last-character (LastCharacterRequest) returns (LastCharacterResponse)
+}
+

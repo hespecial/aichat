@@ -62,6 +62,16 @@ type DeleteConversationRequest struct {
 	Id int64 `path:"id"`
 }
 
+type LastCharacterRequest struct {
+	UserId             int64 `form:"userId"`
+	ExcludeCharacterId int64 `form:"excludeCharacterId"`
+}
+
+type LastCharacterResponse struct {
+	CharacterId   int64  `json:"characterId"`
+	CharacterName string `json:"characterName"`
+}
+
 type LoginRequest struct {
 	Username string `json:"username" validate:"required"`
 	Password string `json:"password" validate:"required"`
