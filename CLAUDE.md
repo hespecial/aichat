@@ -276,6 +276,7 @@ Phase 6: 整合与优化
   - [x] 城市名→adcode 映射表（337 个市级城市）
   - [x] 天气工具（高德天气 API，城市参数动态传入）
   - [x] 新闻工具（百度热搜 API，Top 5）
+  - [x] 推演工具（查询用户上一个交谈角色，实现跨角色联动）
   - [x] 工具注册表（OpenAI tools 定义 + 调用分发）
   - [x] LLM Client 改造（StreamEvent + tools 参数 + tool_call 分片累积）
   - [x] Prompt Builder 改造（追加技能提示到 system prompt）

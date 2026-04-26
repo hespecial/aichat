@@ -36,8 +36,10 @@ server/
 │   │   ├── auth/            # 认证相关
 │   │   ├── character/       # 角色相关
 │   │   ├── conversation/    # 会话相关
-│   │   └── chat/            # SSE 流式聊天
-│   │       └── chat_stream_handler.go
+│   │   ├── chat/            # SSE 流式聊天
+│   │   │   └── chat_stream_handler.go
+│   │   └── innersvc/        # 内部服务（跨角色联动查询）
+│   │       └── last_character_handler.go
 │   ├── logic/               # 业务逻辑
 │   │   ├── auth/
 │   │   ├── character/
@@ -147,6 +149,7 @@ var (
 | voice | ✅ 完成 | Voice Model（goctl 生成，FindOne + FindOneByType） |
 | conversation | ✅ 完成 | 会话创建/列表/消息历史/删除 |
 | chat (SSE) | ✅ 完成 | SSE 流式聊天 + gRPC 调用 AI 服务 + TTS 语音集成 |
+| innersvc | ✅ 完成 | 内部服务（跨角色联动：查询用户上一个交谈角色） |
 
 ### 数据库表
 
