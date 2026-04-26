@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "paper-audit": {
+      "source": "bahayonghang/academic-writing-skills",
+      "sourceType": "github",
+      "computedHash": "0539ea400c3fda681971f6d01d88f874659d99bfd41918c5cc99c2800bd2b559"
+    }
+  }
+}
